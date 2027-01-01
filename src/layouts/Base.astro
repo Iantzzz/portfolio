@@ -144,6 +144,9 @@ const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u0
     <div class="grain" aria-hidden="true"></div>
     <div class="progress" id="progress" aria-hidden="true"></div>
 
+    {/* Cloudflare juga mengira nama paket seperti check@0.9.12 adalah email.
+        Pertahankan kode dan mailto: tanpa JavaScript, termasuk setelah minifikasi Astro. */}
+    <Fragment set:html="<!--email_off-->" />
     <Header />
 
     <main id="konten" tabindex="-1">
@@ -151,6 +154,7 @@ const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u0
     </main>
 
     <Footer />
+    <Fragment set:html="<!--/email_off-->" />
     <CommandPalette />
     <Lightbox />
 

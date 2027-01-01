@@ -147,7 +147,7 @@ Situs produksi: [portfolio.indo.dev](https://portfolio.indo.dev/). Setiap push k
 
 - **GitHub → Settings → Pages:** pilih sumber **GitHub Actions** dan isi **Custom domain** dengan `portfolio.indo.dev`.
 - **OpenIndo:** gunakan preset DNS **GitHub Pages**. Proksi Cloudflare milik OpenIndo melayani HTTPS publik dan mengalihkan HTTP ke HTTPS. Kelola record DNS di OpenIndo.
-- **Kontak:** gunakan `EmailLink` untuk tautan email agar `mailto:` berfungsi tanpa JavaScript saat halaman melewati Cloudflare.
+- **Kontak dan artikel:** `EmailLink` memakai alamat dari `site.ts`. Penanda `email_off` di `Base.astro` mencegah Cloudflare mengubah tautan `mailto:` dan contoh seperti `@astrojs/check@0.9.12` menjadi tautan yang bergantung pada JavaScript.
 
 Alamat cadangan: [muhammadfianto.vercel.app](https://muhammadfianto.vercel.app/). Proyek Vercel `web-asrama/portfolio` juga mengikuti `main`. Untuk deploy manual ke Vercel:
 

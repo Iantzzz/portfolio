@@ -4,11 +4,6 @@ import { site } from '../data/site';
 interface Props {
   class?: string;
 }
-
-// Pertahankan mailto: tanpa JavaScript saat Cloudflare memproses HTML dari OpenIndo.
-// Fragment menjaga penanda ini agar tidak dibuang saat Astro memadatkan HTML.
 ---
-<Fragment set:html="<!--email_off-->" /><a
-  class={Astro.props.class}
-  href={`mailto:${site.email}`}
-><slot>{site.email}</slot></a><Fragment set:html="<!--/email_off-->" />
+
+<a class={Astro.props.class} href={`mailto:${site.email}`}><slot>{site.email}</slot></a>
