@@ -17,8 +17,7 @@ export const site = {
   instagram: 'https://www.instagram.com/fiantz_/',
   instagramHandle: '@fiantz_',
   url: 'https://portfolio.indo.dev',
-  // Sumber latar belakang: situs lama milik sendiri.
-  oldSite: 'https://iantzzz.github.io',
+  englishProfile: 'https://iantzzz.github.io/',
   timezone: 'Asia/Jakarta',
   timezoneLabel: 'WIB',
   location: 'Sidoarjo, Jawa Timur',

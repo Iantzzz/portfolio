@@ -1,6 +1,6 @@
 # Portfolio 2027 — Muhammad Fianto
 
-Situs portfolio statis untuk **Muhammad Fianto** (`Iantzzz`) — full-stack developer dan pelajar SMK Telekomunikasi Darul 'Ulum di Sidoarjo, Jawa Timur.
+[Portofolio Muhammad Fianto](https://portfolio.indo.dev/) (`Iantzzz`) — full-stack developer dan pelajar SMK Telekomunikasi Darul 'Ulum di Sidoarjo, Jawa Timur. [English profile](https://iantzzz.github.io/).
 Sembilan proyek nyata (SaaS multi-tenant, koperasi, situs pesantren, computer vision, aplikasi desktop) berikut studi kasus, catatan teknis, dan CV siap cetak.
 
 Dibangun dengan **Astro 7 + Tailwind CSS 4** — HTML dirender saat build, JavaScript hanya dikirim untuk bagian yang memang interaktif.
@@ -39,7 +39,7 @@ Alasan singkat memilih Astro: isi situs ini — profil, studi kasus, catatan —
 - **Arsip proyek** di `/proyek/`: filter memakai URL seperti `/proyek/?kategori=ai`. Back, Forward, muat ulang, dan tautan lama `/?kategori=ai#proyek` tetap bekerja. Tanpa JS, kategori menjadi tautan ke bagian arsip lengkap.
 - **Latar belakang** dari `iantzzz.github.io`: foto, kutipan, pendidikan, dan OSIS bidang keagamaan. WhatsApp dan email ada di bagian Kontak, footer, dan CV.
 - **CV** `/cv/`: lima proyek dengan `featured`, cetak A4 dari kedua tema, `noindex`, tidak masuk sitemap.
-- **SEO**: sitemap, RSS (`/rss.xml`), URL kanonis, kartu OG 1200 × 630, JSON-LD `Person`, `Article` (studi kasus tanpa tanggal rekaan), `BlogPosting` (catatan).
+- **SEO**: sitemap, RSS (`/rss.xml`), URL kanonis, kartu OG 1200 × 630, JSON-LD `WebSite` dan `ProfilePage` dengan `Person` di beranda, `Article` atau `BlogPosting` dengan `BreadcrumbList` di halaman detail. `/llms.txt` dibuat dari daftar proyek dan catatan terbit.
 - **Aksesibilitas**: tautan lewati navigasi, fokus keyboard, `aria-current`, tombol header dan CTA minimal 44 px, `prefers-reduced-motion`, serta menu tanpa JavaScript.
 - **404** khusus, `robots.txt`, `site.webmanifest`, favicon SVG, dan `apple-touch-icon`.
 
@@ -88,7 +88,7 @@ src/
     proyek/[slug].astro    studi kasus
     catatan/index.astro
     catatan/[slug].astro   artikel + TOC
-    cv.astro, 404.astro, rss.xml.ts, robots.txt.ts
+    cv.astro, 404.astro, rss.xml.ts, robots.txt.ts, llms.txt.ts
   styles/global.css        token tema, komponen, print, reduced-motion
 public/          favicon, OG images (/og), manifest
 scripts/
@@ -148,6 +148,7 @@ Situs produksi: [portfolio.indo.dev](https://portfolio.indo.dev/). Setiap push k
 - **GitHub → Settings → Pages:** pilih sumber **GitHub Actions** dan isi **Custom domain** dengan `portfolio.indo.dev`.
 - **OpenIndo:** gunakan preset DNS **GitHub Pages**. Proksi Cloudflare milik OpenIndo melayani HTTPS publik dan mengalihkan HTTP ke HTTPS. Kelola record DNS di OpenIndo.
 - **Kontak dan artikel:** `EmailLink` memakai alamat dari `site.ts`. Penanda `email_off` di `Base.astro` mencegah Cloudflare mengubah tautan `mailto:` dan contoh seperti `@astrojs/check@0.9.12` menjadi tautan yang bergantung pada JavaScript.
+- **Pencarian:** pertahankan tag verifikasi Google pada beranda di `Base.astro`. Kirim [sitemap situs Indonesia](https://portfolio.indo.dev/sitemap-index.xml) untuk properti URL `https://portfolio.indo.dev/`. [Profil bahasa Inggris](https://github.com/Iantzzz/iantzzz.github.io) memakai URL kanonis, verifikasi dan [sitemap](https://iantzzz.github.io/sitemap.xml) sendiri.
 
 Untuk menerbitkan ulang tanpa push, buka **Actions → Deploy portfolio to GitHub Pages → Run workflow** pada branch `main`.
 

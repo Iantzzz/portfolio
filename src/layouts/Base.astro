@@ -6,6 +6,8 @@ import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
 import '../styles/global.css';
 
+import { getImage } from 'astro:assets';
+import avatar from '../assets/avatar.webp';
 import CommandPalette from '../components/CommandPalette.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -41,47 +43,67 @@ const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `$
 const canonical = new URL(canonicalPath, site.url).href;
 const ogUrl = new URL(ogImage, site.url).href;
 
-const personSchema = {
-  '@context': 'https://schema.org',
+const home = new URL('/', site.url).href;
+const website = { '@id': `${home}#website` };
+const author = {
   '@type': 'Person',
+  '@id': `${home}#person`,
   name: site.name,
-  url: site.url,
-  jobTitle: site.role,
-  description: site.description,
-  email: `mailto:${site.email}`,
-  telephone: site.phone,
-  sameAs: [site.github, site.instagram],
-  alumniOf: { '@type': 'EducationalOrganization', name: site.school },
-  hasOccupation: {
-    '@type': 'Occupation',
-    name: site.role,
-    occupationLocation: { '@type': 'City', name: site.locationCity },
-  },
-  knowsAbout: ['Laravel', 'Filament', 'Django', 'Python', 'Astro', 'PostgreSQL', 'Computer Vision'],
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: site.locationCity,
-    addressRegion: site.locationRegion,
-    addressCountry: 'ID',
-  },
+  url: home,
 };
-
-const articleSchema = type === 'article'
-  ? {
-      '@context': 'https://schema.org',
+const page = { name: fullTitle, url: canonical, description, inLanguage: 'id-ID', isPartOf: website };
+const graph: object[] = [];
+if (type === 'profile') {
+  const portrait = await getImage({ src: avatar, width: 640, quality: 82 });
+  graph.push(
+    { ...website, '@type': 'WebSite', url: home, name: site.name, inLanguage: 'id-ID', publisher: author },
+    {
+      ...page,
+      '@type': 'ProfilePage',
+      mainEntity: {
+        ...author,
+        alternateName: site.githubHandle.slice(1),
+        image: new URL(portrait.src, home).href,
+        jobTitle: site.role,
+        description: site.description,
+        sameAs: [site.englishProfile, site.github, site.instagram],
+        affiliation: { '@type': 'EducationalOrganization', name: site.school },
+        knowsAbout: ['Laravel', 'Filament', 'Django', 'Python', 'Astro', 'PostgreSQL', 'Computer Vision'],
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: site.locationCity,
+          addressRegion: site.locationRegion,
+          addressCountry: 'ID',
+        },
+      },
+    },
+  );
+} else if (type === 'article') {
+  const isNote = canonicalPath.startsWith('/catatan/');
+  graph.push(
+    {
+      ...page,
       '@type': pubDate ? 'BlogPosting' : 'Article',
       headline: title,
-      description,
       image: ogUrl,
       datePublished: pubDate?.toISOString(),
       dateModified: updDate?.toISOString(),
-      author: { '@type': 'Person', name: site.name, url: site.url },
+      author,
       mainEntityOfPage: canonical,
-      inLanguage: 'id-ID',
-    }
-  : null;
-
-const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u003c');
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: home },
+        { '@type': 'ListItem', position: 2, name: isNote ? 'Catatan' : 'Proyek', item: new URL('../', canonical).href },
+        { '@type': 'ListItem', position: 3, name: title, item: canonical },
+      ],
+    },
+  );
+} else if (!noindex) {
+  graph.push({ ...page, '@type': 'CollectionPage', author });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -94,6 +116,9 @@ const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u0
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
     <meta name="author" content={site.name} />
+    {canonical === home && (
+      <meta name="google-site-verification" content="YRxDOEMTfnXp7KZuRau_heVrdJRST2oZNsMDP4zjbsI" />
+    )}
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#08090b" />
@@ -112,6 +137,7 @@ const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u0
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={ogAlt} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -134,7 +160,7 @@ const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u0
       })();
     </script>
 
-    <script type="application/ld+json" is:inline set:html={jsonLd} />
+    {!noindex && <script type="application/ld+json" is:inline set:html={jsonLd} />}
   </head>
 
   <body id="top">
