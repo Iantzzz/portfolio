@@ -1,0 +1,159 @@
+---
+import { getCollection, render } from 'astro:content';
+import { publishedReferences } from '../../data/related';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('catatan', ({ data }) => !data.draft);
+  notes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const links = await publishedReferences();
+  return notes.map((note, i) => ({
+    params: { slug: note.id },
+    props: {
+      note,
+      related: links.filter((item) => item.note.id === note.id).map((item) => item.project),
+      prev: notes[i + 1], // older
+      next: notes[i - 1], // newer
+    },
+  }));
+}
+
+const { note, prev, next, related } = Astro.props;
+const { Content, headings } = await render(note);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const fmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+const published = note.data.date;
+const updated = note.data.updated;
+
+---
+
+<Base
+  title={note.data.title}
+  description={note.data.summary}
+  ogImage="/og/catatan.png"
+  ogAlt={`Catatan: ${note.data.title}`}
+  type="article"
+  published={published}
+  updated={updated ?? published}
+>
+  <article>
+    <header class="note-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Jejak navigasi">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href="/catatan/">Catatan</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{note.data.topic}</span>
+        </nav>
+        <h1>{note.data.title}</h1>
+        <div class="note-meta">
+          <span>{fmt.format(published)}</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>{note.data.reading} menit baca</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>{note.data.topic}</span>
+          {
+            updated && (
+              <>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="note-meta__updated">Diperbarui {fmt.format(updated)}</span>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="case-grid" style="padding-bottom: clamp(2rem, 4vw, 3rem)">
+        <aside class="case-aside">
+          <div class="case-aside__block">
+            <details class="toc-box" open>
+              <summary class="eyebrow eyebrow--plain">Isi</summary>
+              <ul class="toc">
+                {
+                  toc.map((h) => (
+                    <li class:list={[{ 'toc__sub': h.depth === 3 }]}>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </details>
+          </div>
+          <div class="case-aside__block">
+            <p class="eyebrow eyebrow--plain">Tag</p>
+            <ul class="work-card__stack" style="margin-top: 0.9rem">
+              {note.data.tags.map((t) => <li class="chip">{t}</li>)}
+            </ul>
+          </div>
+          <div class="case-aside__block">
+            <p class="eyebrow eyebrow--plain">Bagikan</p>
+            <ul class="side-list" style="margin-top: 0.9rem">
+              <li>
+                <button class="link-btn" type="button" data-copy-link>Tautan artikel</button>
+              </li>
+              <li><a href="/catatan/">Semua catatan</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="note-body">
+          <div class="prose">
+            <Content />
+          </div>
+
+          {related.map((project) => (
+            <a class="related-link" href={`/proyek/${project.slug}/`}>
+              Baca studi kasus {project.title} <Icon name="arrow-right" size={16} />
+            </a>
+          ))}
+
+          <footer class="note-foot">
+            {prev ? <a href={`/catatan/${prev.id}/`}>← {prev.data.title}</a> : <span></span>}
+            {next ? <a href={`/catatan/${next.id}/`}>{next.data.title} →</a> : <span></span>}
+          </footer>
+
+          <div class="note-cta">
+            <p>
+              Ada pertanyaan tentang keputusan di tulisan ini, atau mau diterapkan di proyek Anda?
+            </p>
+            <a class="btn btn--primary" href="/#kontak">Diskusikan <Icon name="arrow-up-right" size={15} /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    /* Daftar isi dilipat di layar sempit supaya isi artikel cepat terlihat. */
+    if (window.matchMedia('(max-width: 979px)').matches) {
+      document.querySelectorAll<HTMLDetailsElement>('details.toc-box').forEach((d) => (d.open = false));
+    }
+    document.querySelectorAll<HTMLDetailsElement>('details.toc-box').forEach((d) => {
+      d.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('.toc a')) d.open = false;
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const url = location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        (window as unknown as { __toast?: (m: string) => void }).__toast?.('Tautan artikel disalin');
+      });
+    });
+  </script>
+</Base>

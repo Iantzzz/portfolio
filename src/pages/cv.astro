@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { featuredProjects } from '../data/projects';
+import { site } from '../data/site';
+
+const background = [
+  { label: 'Pendidikan', items: `${site.school} — ${site.location}` },
+  { label: 'Organisasi', items: site.org },
+  { label: 'Cara belajar', items: 'Otodidak — Laravel, PHP, Python, JavaScript, Astro' },
+];
+
+const skillGroups = [
+  { label: 'Backend', items: 'Laravel 13, Filament 5, PHP 8.3, Laravel Sanctum, PHPUnit 12, dompdf' },
+  { label: 'Basis data', items: 'PostgreSQL, MySQL, Redis, perancangan skema multi-tenant, buku besar stok' },
+  { label: 'Frontend & desain', items: 'Blade, Alpine.js, Tailwind CSS 4, Astro 7, TypeScript, Vite 8, Figma' },
+  { label: 'Visi komputer & data', items: 'Python, OpenCV, ONNX Runtime, YOLO11, NumPy, panduan evaluasi berbasis ambang' },
+  { label: 'Desktop', items: 'Django, SQLite, PyInstaller, pipeline rilis dengan catatan versi' },
+  { label: 'Perkakas & operasi', items: 'Git, Node.js, npm, Vercel, header keamanan & CSP, sitemap, backup' },
+];
+---
+
+<Base
+  title="CV — Muhammad Fianto"
+  description="Curriculum vitae Muhammad Fianto: full-stack developer dan pelajar SMK Telekomunikasi Darul 'Ulum di Sidoarjo. Laravel, Filament, PostgreSQL, Python, visi komputer. Siap dicetak ke A4."
+  noindex={true}
+>
+  <section class="cv-page">
+    <div class="wrap">
+      <div class="cv-actions">
+        <button class="btn btn--primary" type="button" data-print>
+          <Icon name="file" size={15} /> Cetak / simpan PDF
+        </button>
+        <a class="btn" href="/#proyek">Lihat studi kasus</a>
+        <a class="btn" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Email</a>
+        <a class="btn" href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={15} /> WhatsApp
+        </a>
+      </div>
+
+      <article class="cv">
+        <header class="cv__top">
+          <div>
+            <h1 class="cv__name">Muhammad Fianto</h1>
+            <p class="cv__role">Full-stack developer & UI designer · Sidoarjo, Jawa Timur</p>
+          </div>
+          <div class="cv__contact">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">{site.phone} (WhatsApp)</a>
+            <a href={site.github} target="_blank" rel="noopener noreferrer">github.com/Iantzzz</a>
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram.com/fiantz_</a>
+            <span>Indonesia, Inggris (teknis) · WIB (UTC+7)</span>
+          </div>
+        </header>
+
+        <section class="cv__section">
+          <h2>Profil</h2>
+          <p style="color: var(--muted); line-height: 1.65; max-width: 70ch">
+            Saya pelajar {site.school}, berusia {site.age} tahun. Saya belajar pemrograman secara otodidak.
+            Saya menggunakan Laravel dan Filament untuk aplikasi bisnis, Python untuk deteksi objek, dan Astro untuk
+            situs statis. Bagi saya, kode adalah jembatan antara logika, kreativitas, dan inovasi.
+          </p>
+        </section>
+
+        <section class="cv__section">
+          <h2>Latar belakang</h2>
+          <div class="cv__skills">
+            {
+              background.map((g) => (
+                <div>
+                  <p class="cv__skill-label">{g.label}</p>
+                  <p class="cv__skill-list">{g.items}</p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="cv__section">
+          <h2>Proyek pilihan</h2>
+          {
+            featuredProjects.map((p) => (
+              <div class="cv__item">
+                <div class="cv__item-head">
+                  <a class="cv__item-title" href={`/proyek/${p.slug}/`}>{p.title}</a>
+                  <span class="cv__item-meta">{p.kind} · {p.year}</span>
+                </div>
+                <p>{p.tagline}</p>
+                <p class="cv__item-meta" style="padding-top: 0">{p.stack.join(' · ')}</p>
+              </div>
+            ))
+          }
+        </section>
+
+        <section class="cv__section">
+          <h2>Keahlian</h2>
+          <div class="cv__skills">
+            {
+              skillGroups.map((g) => (
+                <div>
+                  <p class="cv__skill-label">{g.label}</p>
+                  <p class="cv__skill-list">{g.items}</p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        <section class="cv__section">
+          <h2>Ketersediaan</h2>
+          <p style="color: var(--muted); line-height: 1.65">
+            {site.availability}. Saya bekerja dari Sidoarjo, Jawa Timur (WIB). Hubungi saya melalui
+            WhatsApp <a href={site.whatsapp}>{site.phone}</a> atau email <a href={`mailto:${site.email}`}>{site.email}</a>.
+          </p>
+        </section>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-print]').forEach((btn) => {
+      btn.addEventListener('click', () => window.print());
+    });
+  </script>
+</Base>

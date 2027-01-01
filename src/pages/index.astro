@@ -1,0 +1,270 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.webp';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { homeProjects, projects } from '../data/projects';
+import { heroLines, site } from '../data/site';
+
+const published = (await getCollection('catatan'))
+  .filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const notes = published.slice(0, 3);
+
+const stack = [
+  {
+    icon: 'layers',
+    title: 'Backend',
+    desc: 'Laravel 13 dan Filament 5 untuk aplikasi bisnis: multi-tenant, hak akses, antrean, dan tes yang menjaga alurnya.',
+    tags: ['Laravel 13', 'Filament 5', 'PHP 8.3', 'Sanctum', 'PHPUnit'],
+  },
+  {
+    icon: 'database',
+    title: 'Data',
+    desc: 'PostgreSQL dan MySQL — dari skema multi-tenant dan buku besar stok sampai laporan yang angkanya bisa dipertanggungjawabkan.',
+    tags: ['PostgreSQL', 'MySQL', 'Redis', 'Query & indeks'],
+  },
+  {
+    icon: 'code',
+    title: 'Frontend',
+    desc: 'Blade, Alpine, Tailwind CSS 4, dan Astro 7. Semakin sedikit JavaScript yang perlu dikirim, semakin baik.',
+    tags: ['Tailwind CSS', 'Astro 7', 'TypeScript', 'Blade', 'Alpine.js'],
+  },
+  {
+    icon: 'scan',
+    title: 'Computer vision',
+    desc: 'ONNX Runtime, OpenCV, dan YOLO11 — persiapan gambar, pelacakan objek, dan pengukuran waktu per frame.',
+    tags: ['Python', 'ONNX Runtime', 'OpenCV', 'YOLO11', 'NumPy'],
+  },
+  {
+    icon: 'cpu',
+    title: 'Desktop & embedded',
+    desc: 'Django dengan antarmuka web tertanam, SQLite, dan pipeline rilis yang bisa ditelusuri sampai ke catatan versi.',
+    tags: ['Django', 'Python 3.13', 'SQLite', 'PyInstaller'],
+  },
+  {
+    icon: 'terminal',
+    title: 'Perkakas & operasi',
+    desc: 'Saya memakai Git untuk mencatat perubahan kode dan menyiapkan migrasi, cadangan data, serta log aplikasi.',
+    tags: ['Git', 'Vite', 'Node.js', 'CSP', 'Vercel'],
+  },
+];
+
+---
+
+<Base title={`${site.name} — ${site.headline}`} ogAlt={`${site.name} — ${site.headline}`} type="profile">
+  <script is:inline>
+    // Tautan filter lama: /?kategori=ai#proyek.
+    const legacyCategory = new URLSearchParams(location.search).get('kategori');
+    if (legacyCategory !== null) {
+      location.replace('/proyek/?kategori=' + encodeURIComponent(legacyCategory));
+    }
+  </script>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div>
+        <p class="eyebrow">Portofolio · {site.year}</p>
+        <h1 class="hero__title" id="hero-title">
+          {heroLines.map((line, i) => <span class:list={['line', { serif: i === 2 }]}>{line}{' '}</span>)}
+        </h1>
+        <p class="hero__sub">
+          Saya <strong>{site.name}</strong>, full-stack developer asal {site.locationCity}. Saya membuat sistem
+          pengelolaan aset untuk teknisi dan situs yang bisa diperbarui sendiri oleh pengurus.
+        </p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#proyek">Lihat proyek pilihan <Icon name="arrow-down" size={16} /></a>
+          <a class="btn" href="/cv/"><Icon name="file" size={16} /> Lihat CV</a>
+        </div>
+        <p class="hero__meta">
+          <span><Icon name="map-pin" size={13} /> {site.locationCity} · <span data-clock></span> {site.timezoneLabel}</span>
+          <a href={site.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={13} />{site.githubHandle}</a>
+        </p>
+      </div>
+
+      <nav class="terminal" aria-label="Pintasan studi kasus">
+        <div class="terminal__bar" aria-hidden="true">
+          <span class="terminal__dot"></span><span class="terminal__dot"></span><span class="terminal__dot"></span>
+          <span class="terminal__title">fianto@portfolio:~/proyek</span>
+        </div>
+        <div class="terminal__body">
+          <p class="terminal__line" aria-hidden="true"><span class="prompt">$</span> ls pilihan/ <span class="caret"></span></p>
+          {homeProjects.map((project, i) => (
+            <a class="terminal__line terminal__link" href={`/proyek/${project.slug}/`}>
+              <span class="prompt" aria-hidden="true">0{i + 1}</span>
+              <span>{project.title}</span>
+              <Icon name="arrow-up-right" size={16} />
+            </a>
+          ))}
+        </div>
+        <div class="terminal__foot">
+          <a href="/proyek/">{projects.length} proyek</a>
+          <a href="/catatan/">{published.length} catatan</a>
+        </div>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section selection" id="proyek" data-section aria-labelledby="project-title">
+    <div class="wrap">
+      <header class="selection__head">
+        <p class="eyebrow">01 — Proyek</p>
+        <h2 class="section-title" id="project-title">Proyek <span class="serif">pilihan.</span></h2>
+      </header>
+      <div class="work-grid" id="work-grid">
+        {homeProjects.map((p, i) => <ProjectCard project={p} eager={i === 0} wide={i === 0} />)}
+      </div>
+      <div class="work-foot">
+        <a class="btn" href="/proyek/">Lihat semua {projects.length} proyek <Icon name="arrow-right" size={16} /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tentang" data-section>
+    <div class="wrap">
+      <p class="eyebrow">02 — Tentang</p>
+      <div class="bento">
+        <figure class="card bento__portrait reveal">
+          <Image
+            src={avatar}
+            alt="Muhammad Fianto, full-stack developer asal Sidoarjo, Jawa Timur"
+            widths={[320, 480, 640]}
+            sizes="(min-width: 1100px) 24rem, (min-width: 760px) 30vw, 92vw"
+            quality={82}
+            loading="lazy"
+          />
+          <figcaption class="portrait__cap">
+            <span class="portrait__name">{site.name}</span>
+            <span class="portrait__meta">{site.motto}</span>
+          </figcaption>
+        </figure>
+        <div class="card bento__bio reveal">
+          <h2>Belajar lewat <span class="serif">proyek.</span></h2>
+          <p>
+            Saya berusia {site.age} tahun dan bersekolah di <strong>{site.school}</strong>.
+            Di sekolah, saya aktif di <strong>OSIS bidang keagamaan</strong>.
+          </p>
+          <p>
+            Saya belajar pemrograman secara otodidak. Saat membuat AssetCare, misalnya, saya harus memikirkan
+            apa yang dilihat teknisi di layar HP dan apa yang dibutuhkan tim kantor dari laporan yang sama.
+          </p>
+          <figure class="quote">
+            <blockquote>“{site.quote}”</blockquote>
+            <figcaption>— {site.name}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KEAHLIAN ================= -->
+  <section class="section" id="keahlian" data-section>
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">03 — Keahlian</p>
+          <h2 class="section-title reveal">Teknologi yang <span class="serif">saya pakai.</span></h2>
+        </div>
+        <p class="section-lead reveal" style="--reveal-delay: 80ms">
+          Untuk aplikasi bisnis saya memakai Laravel dan Filament. Untuk pengolahan gambar, saya memakai Python dan OpenCV.
+        </p>
+      </header>
+
+      <div class="stack-grid">
+        {
+          stack.map((s, i) => (
+            <article class="card stack-card reveal" style={`--reveal-delay: ${i * 60}ms`}>
+              <div class="stack-card__head">
+                <h3 class="stack-card__title">
+                  <span class="stack-card__icon"><Icon name={s.icon} size={16} /></span>
+                  {s.title}
+                </h3>
+                <span class="stack-card__num">0{i + 1}</span>
+              </div>
+              <p class="stack-card__desc">{s.desc}</p>
+              <ul class="stack-card__tags">
+                {s.tags.map((t) => (
+                  <li class="chip">{t}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CATATAN ================= -->
+  <section class="section" id="catatan-teaser" data-section>
+    <div class="wrap">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow">04 — Catatan</p>
+          <h2 class="section-title reveal">Yang saya pelajari, <span class="serif">ditulis</span>.</h2>
+        </div>
+        <p class="section-lead reveal" style="--reveal-delay: 80ms">
+          Cara saya memisahkan data antarorganisasi, mengatur alur tugas teknisi, dan menguji perubahan pada model deteksi.
+        </p>
+      </header>
+
+      <div class="notes-grid">
+        {
+          notes.map((note, i) => (
+            <a class="card note-card reveal" href={`/catatan/${note.id}/`} style={`--reveal-delay: ${i * 70}ms`}>
+              <p class="note-card__meta">
+                <span>{note.data.topic}</span>
+                <span class="sep" aria-hidden="true"></span>
+                <span>{note.data.reading} menit baca</span>
+              </p>
+              <h3>{note.data.title}</h3>
+              <p>{note.data.summary}</p>
+              <span class="note-card__more">Baca catatan →</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="work-foot">
+        <a class="btn" href="/catatan/">
+          Semua catatan <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= KONTAK ================= -->
+  <section class="section" id="kontak" data-section>
+    <div class="wrap">
+      <div class="contact reveal">
+        <p class="eyebrow">05 — Kontak</p>
+        <h2 class="contact__title">Mari <span class="serif">bicara.</span></h2>
+        <p class="contact__lead">{site.contactPrompt}</p>
+        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <div class="contact__actions">
+          <a class="btn btn--primary btn--sm" href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={15} /> Hubungi via WhatsApp
+          </a>
+          <button
+            class="btn btn--sm"
+            type="button"
+            data-copy-email={site.email}
+            aria-label="Salin alamat email"
+          >
+            <Icon name="copy" size={15} /> Salin email
+          </button>
+          <a class="btn btn--sm" href={site.github} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={15} /> GitHub {site.githubHandle}
+          </a>
+          <a class="btn btn--sm" href={site.instagram} target="_blank" rel="noopener noreferrer">
+            <Icon name="instagram" size={15} /> Instagram {site.instagramHandle}
+          </a>
+          <a class="btn btn--sm" href="/cv/">
+            <Icon name="file" size={15} /> Lihat CV
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</Base>

@@ -1,0 +1,82 @@
+---
+import { homeProjects } from '../data/projects';
+import { navItems, site } from '../data/site';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const built = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date());
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="brand" href="/" aria-label={`${site.name} — beranda`}>
+          <span class="brand__mark" aria-hidden="true">{site.initials}</span>
+          <span class="brand__name">Muhammad Fianto<span class="brand__dot">.</span></span>
+        </a>
+        <p>{site.headline}</p>
+        <p class="badge footer__badge">
+          <span class="pulse" aria-hidden="true"></span>
+          {site.availability}
+        </p>
+      </div>
+
+      <nav aria-label="Jelajahi">
+        <p class="footer__label">Jelajahi</p>
+        <ul class="footer__list">
+          {
+            navItems.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+          <li><a href="/catatan/">Semua catatan</a></li>
+          <li><a href="/cv/">CV</a></li>
+        </ul>
+      </nav>
+
+      <div>
+        <p class="footer__label">Proyek</p>
+        <ul class="footer__list">
+          {homeProjects.map((p) => <li><a href={`/proyek/${p.slug}/`}>{p.title}</a></li>)}
+          <li><a href="/proyek/">Semua proyek</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="footer__label">Terhubung</p>
+        <ul class="footer__list">
+          <li>
+            <a href={site.github} target="_blank" rel="noopener noreferrer">
+              GitHub <span class="footer__handle">{site.githubHandle}</span>
+            </a>
+          </li>
+          <li>
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer">
+              Instagram <span class="footer__handle">{site.instagramHandle}</span>
+            </a>
+          </li>
+          <li>
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
+              WhatsApp <span class="footer__handle">{site.phone}</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`}>Email <span class="footer__handle">{site.email}</span></a>
+          </li>
+          <li><a href="/rss.xml">RSS — catatan</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} Muhammad Fianto</span>
+      <span class="footer__build">Astro 7 · Tailwind CSS 4 · diperbarui {built}</span>
+      <a href="#top" class="footer__up">
+        Kembali ke atas <Icon name="arrow-up" size={13} />
+      </a>
+    </div>
+  </div>
+</footer>

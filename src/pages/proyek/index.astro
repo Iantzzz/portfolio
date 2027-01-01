@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { categories, countByCategory, projects } from '../../data/projects';
+import { site } from '../../data/site';
+
+const groups = categories
+  .filter((c) => c.id !== 'all')
+  .map((c) => ({ ...c, items: projects.filter((p) => p.category === c.id) }))
+  .filter((g) => g.items.length > 0);
+---
+
+<Base
+  title="Semua proyek"
+  description={`Arsip ${projects.length} proyek Muhammad Fianto. Pilih kategori untuk melihat masalah, kontribusi, keputusan teknis, dan hasil tiap proyek.`}
+>
+  <section class="case-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Jejak navigasi">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Proyek</span>
+      </nav>
+      <p class="eyebrow" style="margin-top: 1.5rem">Arsip · {projects.length} proyek</p>
+      <h1 class="case-hero__title">Semua <span class="serif">proyek</span>.</h1>
+      <p class="case-hero__tagline">
+        Pilih kategori untuk melihat studi kasus. Setiap proyek menjelaskan masalah pengguna, bagian yang saya kerjakan, dan hasilnya.
+      </p>
+      <nav class="filters" id="kategori" style="margin-top: 2rem" aria-label="Kategori proyek">
+        {categories.map((c) => (
+          <a class="filter" href={c.id === 'all' ? '#hasil' : `#${c.id}`} data-category={c.id}>
+            {c.label} <span class="filter__count">{countByCategory(c.id)}</span>
+          </a>
+        ))}
+      </nav>
+      <p id="hasil" role="status" data-result-count>{projects.length} proyek</p>
+    </div>
+  </section>
+
+  {
+    groups.map((group) => (
+      <section class="section" id={group.id} data-project-group>
+        <div class="wrap">
+          <header class="section-head">
+            <div>
+              <p class="eyebrow">{group.label}</p>
+              <h2 class="section-title">{group.items.length} proyek</h2>
+            </div>
+            <p class="section-lead">
+              {group.id === 'saas' && 'Sistem yang melayani banyak organisasi dalam satu instalasi — dengan isolasi data yang tidak boleh bocor.'}
+              {group.id === 'web' && 'Situs dan aplikasi web yang harus tetap berguna, cepat, dan bisa diurus sendiri oleh pemiliknya.'}
+              {group.id === 'ai' && 'Deteksi objek dan pengukuran waktu pemrosesan gambar di CPU.'}
+              {group.id === 'desktop' && 'Antarmuka perangkat dengan pengelolaan berkas dan log lokal.'}
+            </p>
+          </header>
+          <div class="work-grid">
+            {group.items.map((p, i) => (
+              <ProjectCard project={p} headingLevel="h3" eager={group.id === 'saas' && i === 0} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <div class="contact">
+        <p class="eyebrow">Lanjut</p>
+        <h2 class="contact__title">Ada proyek yang <span class="serif">mirip</span>?</h2>
+        <p class="contact__lead">{site.contactPrompt}</p>
+        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <div class="contact__actions">
+          <a class="btn btn--primary" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Kirim email</a>
+          <a class="btn" href={site.whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={15} /> WhatsApp</a>
+          <a class="btn" href="/cv/"><Icon name="file" size={15} /> Lihat CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const tabs = document.querySelectorAll<HTMLAnchorElement>('.filter[data-category]');
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-project-group]'));
+    const count = document.querySelector<HTMLElement>('[data-result-count]')!;
+
+    // Tanpa JS, href asli membawa pembaca ke bagian yang dipilih di arsip lengkap.
+    function archiveURL(category: string) {
+      const url = new URL(location.href);
+      url.hash = '';
+      url.searchParams.delete('kategori');
+      if (category !== 'all') url.searchParams.set('kategori', category);
+      return url;
+    }
+
+    function syncArchive() {
+      const url = new URL(location.href);
+      const selected = url.searchParams.get('kategori');
+      const active = groups.find((group) => group.id === selected)?.id ?? 'all';
+      if (url.searchParams.has('kategori') && (active === 'all' || url.searchParams.getAll('kategori').length > 1)) {
+        history.replaceState(null, '', archiveURL(active));
+      }
+      let total = 0;
+      for (const group of groups) {
+        group.hidden = active !== 'all' && group.id !== active;
+        if (!group.hidden) total += group.querySelectorAll('.work-card').length;
+      }
+      count.textContent = `${total} proyek`;
+      tabs.forEach((tab) => {
+        if (tab.dataset.category === active) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.href = archiveURL(tab.dataset.category!).href;
+      tab.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.href !== tab.href) history.pushState(null, '', tab.href);
+        syncArchive();
+      });
+    });
+    window.addEventListener('popstate', syncArchive);
+    window.addEventListener('pageshow', syncArchive);
+    syncArchive();
+  </script>
+</Base>

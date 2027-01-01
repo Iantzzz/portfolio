@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+import { projectImage } from '../lib/images';
+import Icon from './Icon.astro';
+import ProjectArt from './ProjectArt.astro';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  wide?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, eager = false, wide = false, headingLevel = 'h3' } = Astro.props;
+const img = projectImage(project.cover);
+const Tag = headingLevel;
+const extraStack = project.stack.length - 4;
+const href = `/proyek/${project.slug}/`;
+---
+
+<article
+  class:list={['card', 'work-card', 'spot', 'reveal', { 'work-card--wide': wide }]}
+  data-category={project.category}
+>
+  <div class="work-card__media">
+    {
+      img ? (
+        <Image
+          src={img}
+          alt={project.coverAlt ?? `${project.title} — tangkapan layar`}
+          widths={[640, 900, 1280, 1600]}
+          sizes={wide ? '(min-width: 960px) 55vw, 94vw' : '(min-width: 760px) 46vw, 94vw'}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          format="webp"
+        />
+      ) : (
+        <ProjectArt
+          motif={project.motif ?? 'flow'}
+          accent={project.accent}
+          slug={project.slug}
+        />
+      )
+    }
+  </div>
+
+  <div class="work-card__body">
+    <div class="work-card__meta">
+      <span>{img ? project.kind : `Ilustrasi · ${project.kind}`}</span>
+      <span>{project.year}</span>
+    </div>
+    <Tag class="work-card__title">
+      {project.title}
+    </Tag>
+
+    <p class="work-card__desc">{project.tagline}</p>
+    <p class="work-card__contribution">{project.contribution}</p>
+
+    <ul class="work-card__stack" aria-label="Teknologi">
+      {project.stack.slice(0, 4).map((s) => <li class="chip">{s}</li>)}
+      {extraStack > 0 && <li class="chip chip--accent">+{extraStack}</li>}
+    </ul>
+
+    <a class="work-card__more" href={href} aria-label={`Baca studi kasus ${project.title}`}>
+      Baca studi kasus
+      <Icon name="arrow-right" size={14} />
+    </a>
+  </div>
+</article>

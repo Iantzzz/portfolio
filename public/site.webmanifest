@@ -1,0 +1,14 @@
+{
+  "name": "Muhammad Fianto — Full-stack developer",
+  "short_name": "Fianto",
+  "description": "Portfolio Muhammad Fianto: Laravel, multi-tenant, visi komputer, Astro.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "lang": "id",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<Base title="Halaman tidak ditemukan" description="Halaman yang Anda cari tidak ada di portfolio Muhammad Fianto." noindex={true}>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1 class="hero__title" style="font-size: clamp(3rem, 12vw, 9rem)">
+        <span class="line">Halaman ini</span>
+        <span class="line"><span class="serif">tidak</span> ada.</span>
+      </h1>
+      <p class="hero__sub">
+        Mungkin tautannya salah ketik, atau halaman sudah dipindahkan. Coba salah satu jalur di bawah — atau tekan
+        <kbd style="font-family: var(--font-mono); font-size: .8em; padding: .1em .4em; border: 1px solid var(--line); border-radius: .35rem">Ctrl K</kbd>
+        untuk mencari.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="/">Kembali ke beranda <Icon name="arrow-right" size={15} /></a>
+        <a class="btn" href="/proyek/">Lihat semua proyek</a>
+        <a class="btn" href="/catatan/">Baca catatan</a>
+      </div>
+
+      <div class="not-found-links">
+        <a class="card not-found-link" href="/proyek/assetcare/">
+          <span class="eyebrow eyebrow--plain">Proyek</span>
+          <strong>AssetCare</strong>
+          <span>SaaS multi-tenant manajemen aset dan work order</span>
+        </a>
+        <a class="card not-found-link" href="/proyek/yolo11-vision/">
+          <span class="eyebrow eyebrow--plain">Proyek</span>
+          <strong>YOLO11 Vision</strong>
+          <span>Pipeline deteksi objek dengan gerbang evaluasi 92/100</span>
+        </a>
+        <a class="card not-found-link" href="/catatan/astro-7-tailwind-4/">
+          <span class="eyebrow eyebrow--plain">Catatan</span>
+          <strong>Astro 7 + Tailwind CSS 4</strong>
+          <span>Portfolio statis tanpa JavaScript berlebih</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

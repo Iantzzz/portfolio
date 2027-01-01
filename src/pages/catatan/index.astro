@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+
+const notes = (await getCollection('catatan'))
+  .filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+const topics = [...new Set(notes.map((n) => n.data.topic))];
+const totalMinutes = notes.reduce((sum, n) => sum + n.data.reading, 0);
+---
+
+<Base
+  title="Catatan"
+  description="Catatan teknis Muhammad Fianto: keputusan arsitektur, jebakan toolchain, dan angka dari proyek nyata — Laravel, multi-tenant, visi komputer, Astro."
+>
+  <section class="case-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Jejak navigasi">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Catatan</span>
+      </nav>
+      <p class="eyebrow" style="margin-top: 1.5rem">Catatan · {notes.length} tulisan</p>
+      <h1 class="case-hero__title">Yang saya <span class="serif">pelajari</span>, ditulis.</h1>
+      <p class="case-hero__tagline">
+        Tulisan pendek dari pekerjaan nyata — biasanya lahir dari masalah yang membuat saya berhenti satu jam dan keluar
+        dengan aturan baru. {totalMinutes} menit total membaca.
+      </p>
+      <ul class="topic-list" aria-label="Topik yang dibahas">
+        {topics.map((t) => (
+          <li class="chip">{t}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="notes-list">
+        {
+          notes.map((note, i) => (
+            <a class="note-row reveal" href={`/catatan/${note.id}/`} style={`--reveal-delay: ${i * 50}ms`}>
+              <span class="note-row__index">{String(notes.length - i).padStart(2, '0')}</span>
+              <span class="note-row__main">
+                <span class="note-row__meta">
+                  {fmt.format(note.data.date)} · {note.data.topic} · {note.data.reading} menit
+                </span>
+                <span class="note-row__title">{note.data.title}</span>
+                <span class="note-row__summary">{note.data.summary}</span>
+                <span class="note-row__tags">
+                  {note.data.tags.map((t) => <span class="chip">{t}</span>)}
+                </span>
+              </span>
+              <span class="note-row__go">
+                Baca <Icon name="arrow-right" size={15} />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

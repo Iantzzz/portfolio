@@ -1,0 +1,108 @@
+---
+import { navItems, site } from '../data/site';
+import Icon from './Icon.astro';
+
+const section = Astro.url.pathname.split('/')[1];
+const current = (href: string) =>
+  (section === 'catatan' && href === '/#catatan-teaser') || (section === 'proyek' && href === '/#proyek');
+---
+
+<header class="site-header" id="site-header" data-header>
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} — beranda`}>
+      <span class="brand__mark" aria-hidden="true">{site.initials}</span>
+      <span class="brand__name">Muhammad Fianto<span class="brand__dot">.</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            data-spy={item.href.slice(2)}
+            aria-current={current(item.href) ? 'page' : undefined}
+          >
+            <span class="nav__idx">{item.index}</span>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-contact" href="/#kontak">Kontak <Icon name="arrow-up-right" size={14} /></a>
+      <button
+        class="kbd-hint"
+        type="button"
+        data-palette-open
+        aria-label="Buka pencarian dan perintah"
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        <Icon name="search" size={14} />
+        <span class="kbd-hint__label">Cari</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <button
+        class="icon-btn theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="Gunakan tema terang"
+        title="Gunakan tema terang"
+      >
+        <Icon name="sun" class="sun" size={18} />
+        <Icon name="moon" class="moon" size={18} />
+      </button>
+
+      <button
+        class="icon-btn menu-btn"
+        type="button"
+        data-menu-toggle
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <Icon name="menu" size={20} class="menu-btn__open" />
+        <Icon name="close" size={20} class="menu-btn__close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+    <nav aria-label="Navigasi seluler">
+      <ul class="mobile-nav__list">
+        <li>
+          <a class="mobile-nav__link" href="/">
+            <span class="mobile-nav__idx">00</span>
+            Beranda
+            <Icon name="arrow-up-right" size={16} />
+          </a>
+        </li>
+        {
+          navItems.map((item) => (
+            <li>
+              <a class="mobile-nav__link" href={item.href} data-spy={item.href.slice(2)}
+                aria-current={current(item.href) ? 'page' : undefined} data-nav-close>
+                <span class="mobile-nav__idx">{item.index}</span>
+                {item.label}
+                <Icon name="arrow-up-right" size={16} />
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="mobile-nav__link" href="/cv/" data-nav-close>
+            <span class="mobile-nav__idx">06</span>
+            CV
+            <Icon name="arrow-up-right" size={16} />
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="mobile-nav__foot">
+      <a href={site.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`mailto:${site.email}`}>Email</a>
+      <span class="badge"><span class="pulse" aria-hidden="true"></span>{site.availability}</span>
+    </div>
+  </div>
+</header>

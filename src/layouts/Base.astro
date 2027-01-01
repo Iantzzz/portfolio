@@ -1,0 +1,366 @@
+---
+import '@fontsource-variable/inter/opsz.css';
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource-variable/jetbrains-mono/index.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '../styles/global.css';
+
+import CommandPalette from '../components/CommandPalette.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  ogAlt?: string;
+  type?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  published?: Date | string;
+  updated?: Date | string;
+}
+
+const {
+  title,
+  description = site.description,
+  ogImage = '/og/home.png',
+  ogAlt = `${site.name} — ${site.headline}`,
+  type = 'website',
+  noindex = false,
+  published,
+  updated,
+} = Astro.props;
+
+const fullTitle = title.includes(site.name) ? title : `${title} — ${site.name}`;
+const pubDate = published ? new Date(published) : undefined;
+const updDate = updated ? new Date(updated) : pubDate;
+const canonicalPath = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = new URL(canonicalPath, site.url).href;
+const ogUrl = new URL(ogImage, site.url).href;
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: site.role,
+  description: site.description,
+  email: `mailto:${site.email}`,
+  telephone: site.phone,
+  sameAs: [site.github, site.instagram],
+  alumniOf: { '@type': 'EducationalOrganization', name: site.school },
+  hasOccupation: {
+    '@type': 'Occupation',
+    name: site.role,
+    occupationLocation: { '@type': 'City', name: site.locationCity },
+  },
+  knowsAbout: ['Laravel', 'Filament', 'Django', 'Python', 'Astro', 'PostgreSQL', 'Computer Vision'],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: site.locationCity,
+    addressRegion: site.locationRegion,
+    addressCountry: 'ID',
+  },
+};
+
+const articleSchema = type === 'article'
+  ? {
+      '@context': 'https://schema.org',
+      '@type': pubDate ? 'BlogPosting' : 'Article',
+      headline: title,
+      description,
+      image: ogUrl,
+      datePublished: pubDate?.toISOString(),
+      dateModified: updDate?.toISOString(),
+      author: { '@type': 'Person', name: site.name, url: site.url },
+      mainEntityOfPage: canonical,
+      inLanguage: 'id-ID',
+    }
+  : null;
+
+const jsonLd = JSON.stringify(articleSchema ?? personSchema).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="id" data-theme="dark" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="author" content={site.name} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#08090b" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Catatan ${site.name}`} href="/rss.xml" />
+
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        var t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        d.dataset.theme = t;
+      })();
+    </script>
+
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+  </head>
+
+  <body id="top">
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="grid-lines" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+
+    <Header />
+
+    <main id="konten" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer />
+    <CommandPalette />
+    <Lightbox />
+
+    <a class="to-top" href="#top" data-to-top aria-label="Kembali ke atas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+    </a>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const root = document.documentElement;
+      const header = document.getElementById('site-header');
+      const progress = document.getElementById('progress');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const supportsScrollTimeline = CSS.supports('animation-timeline: scroll()');
+
+      /* ---------- theme ---------- */
+      const applyTheme = (theme: string) => {
+        root.dataset.theme = theme;
+        try {
+          localStorage.setItem('theme', theme);
+        } catch {}
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#08090b' : '#f2efe6');
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+          const label = theme === 'light' ? 'Gunakan tema gelap' : 'Gunakan tema terang';
+          b.setAttribute('aria-label', label);
+          b.title = label;
+        });
+      };
+      applyTheme(root.dataset.theme || 'dark');
+
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        });
+      });
+
+      /* ---------- header state + scroll progress ---------- */
+      let ticking = false;
+      const updateScroll = () => {
+        const y = window.scrollY;
+        header?.classList.toggle('is-stuck', y > 16);
+        if (progress && !supportsScrollTimeline) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const p = max > 0 ? Math.min(1, y / max) : 0;
+          progress.style.transform = `scaleX(${p})`;
+        }
+        const toTop = document.querySelector<HTMLElement>('[data-to-top]');
+        toTop?.classList.toggle('is-on', y > 900);
+        ticking = false;
+      };
+      updateScroll();
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(() => {
+              updateScroll();
+              updateSection();
+            });
+          }
+        },
+        { passive: true },
+      );
+
+      /* ---------- mobile nav ---------- */
+      const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const mobileNav = document.getElementById('mobile-nav');
+      const setMenu = (open: boolean) => {
+        if (!menuBtn || !mobileNav) return;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+        mobileNav.hidden = !open;
+        mobileNav.classList.toggle('is-open', open);
+        root.classList.toggle('menu-open', open);
+        if (open) {
+          mobileNav.scrollTop = 0;
+          mobileNav.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+        }
+      };
+      menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+      mobileNav?.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) setMenu(false);
+      });
+      window.matchMedia('(min-width: 1060px)').addEventListener('change', (e) => {
+        if (e.matches) setMenu(false);
+      });
+      document.addEventListener('focusin', (e) => {
+        if (mobileNav && !mobileNav.hidden && e.target !== menuBtn && !mobileNav.contains(e.target as Node)) {
+          setMenu(false);
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && root.classList.contains('menu-open')) {
+          setMenu(false);
+          menuBtn?.focus();
+        }
+      });
+
+      /* ---------- reveal on scroll ---------- */
+      const revealables = document.querySelectorAll<HTMLElement>('.reveal');
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealables.forEach((el) => el.classList.add('is-in'));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+        );
+        revealables.forEach((el) => io.observe(el));
+      }
+
+      /* ---------- pointer spotlight on cards ---------- */
+      if (!reduceMotion) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            const spot = (e.target as HTMLElement).closest<HTMLElement>('.spot');
+            if (!spot) return;
+            const r = spot.getBoundingClientRect();
+            spot.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            spot.style.setProperty('--my', `${e.clientY - r.top}px`);
+          },
+          { passive: true },
+        );
+      }
+
+      /* ---------- scroll spy for section nav ---------- */
+      const spyLinks = new Map<string, HTMLAnchorElement[]>();
+      document.querySelectorAll<HTMLAnchorElement>('[data-spy]').forEach((link) => {
+        const key = link.dataset.spy!;
+        spyLinks.set(key, [...(spyLinks.get(key) ?? []), link]);
+      });
+      const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+      let currentSection = '';
+      function updateSection() {
+        if (!sections.length) return;
+        // Gunakan tinggi viewport, bukan persentase rootMargin (relatif terhadap lebar).
+        const line = Math.max(110, window.innerHeight * 0.35);
+        const active = sections.find((section) => {
+          const rect = section.getBoundingClientRect();
+          return rect.top <= line && rect.bottom > line;
+        })?.id ?? '';
+        if (active === currentSection) return;
+        currentSection = active;
+        spyLinks.forEach((links, key) => links.forEach((link) => {
+          if (key === active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }));
+      }
+      updateSection();
+      window.addEventListener('resize', updateSection);
+
+      /* ---------- toast ---------- */
+      const toastEl = document.getElementById('toast');
+      let toastTimer: number | undefined;
+      const toast = (message: string) => {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('is-on');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastEl.classList.remove('is-on'), 2600);
+      };
+      (window as unknown as { __toast: (m: string) => void }).__toast = toast;
+
+      /* ---------- copy to clipboard ---------- */
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const value = btn.dataset.copyEmail || '';
+          try {
+            await navigator.clipboard.writeText(value);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          toast('Email disalin ke papan klip');
+          btn.classList.add('is-copied');
+          window.setTimeout(() => btn.classList.remove('is-copied'), 1800);
+        });
+      });
+
+      /* ---------- WIB clock ---------- */
+      const clocks = document.querySelectorAll<HTMLElement>('[data-clock]');
+      if (clocks.length) {
+        const fmt = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+        const tick = () => {
+          const now = fmt.format(new Date());
+          clocks.forEach((c) => (c.textContent = now));
+        };
+        tick();
+        window.setInterval(tick, 20_000);
+      }
+    </script>
+  </body>
+</html>

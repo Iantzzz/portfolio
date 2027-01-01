@@ -1,0 +1,684 @@
+---
+interface Props {
+  motif: 'pos' | 'ledger' | 'flow' | 'bbox' | 'waves' | 'chart' | 'shelf';
+  accent: string;
+  slug: string;
+}
+
+const { motif, accent, slug } = Astro.props;
+const gid = `art-${slug}`;
+
+/* ---- deterministic geometry ---- */
+const barcodeBars = [3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 3, 1, 2, 3, 1, 4, 2, 1];
+let bx = 452;
+const barcode = barcodeBars.map((w, i) => {
+  const x = bx;
+  bx += w + 4;
+  return { x, w, tall: i % 3 === 0 };
+});
+
+const ledgerBars = [120, 170, 140, 210, 250, 300];
+const ledgerLine = '434,430 522,392 610,400 698,332 786,300 874,226';
+
+const books = [
+  { w: 34, h: 210 },
+  { w: 28, h: 168 },
+  { w: 40, h: 232 },
+  { w: 26, h: 150 },
+  { w: 36, h: 204 },
+  { w: 32, h: 246 },
+  { w: 42, h: 180 },
+  { w: 28, h: 216 },
+  { w: 38, h: 162 },
+  { w: 30, h: 224 },
+  { w: 44, h: 192 },
+  { w: 30, h: 240 },
+];
+let sx = 300;
+const spines = books.map((b, i) => {
+  const x = sx;
+  sx += b.w + 5;
+  return { ...b, x, y: 520 - b.h, accent: i === 2 || i === 7 || i === 11, mark: i % 4 === 1 };
+});
+
+const waves = [90, 150, 210, 270, 330];
+const arc = (r: number) => {
+  const a = (20 * Math.PI) / 180;
+  const x1 = 600 - r * Math.cos(a);
+  const x2 = 600 + r * Math.cos(a);
+  const y = 610 - r * Math.sin(a);
+  return `M${x1.toFixed(1)} ${y.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y.toFixed(1)}`;
+};
+
+const chartBars = [130, 180, 150, 230, 280];
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei'];
+const donut = 2 * Math.PI * 70;
+---
+
+<svg
+  class="project-art"
+  viewBox="0 0 1200 750"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label={`Ilustrasi sampul: ${slug}`}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+    <radialGradient id={`${gid}-glow`} cx="78%" cy="6%" r="85%">
+      <stop offset="0" stop-color={accent} stop-opacity="0.30" />
+      <stop offset="0.5" stop-color={accent} stop-opacity="0.05" />
+      <stop offset="1" stop-color={accent} stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${gid}-bg`} x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#0e1116" />
+      <stop offset="1" stop-color="#07090b" />
+    </linearGradient>
+    <pattern id={`${gid}-grid`} width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="750" fill={`url(#${gid}-bg)`} />
+  <rect width="1200" height="750" fill={`url(#${gid}-grid)`} />
+  <rect width="1200" height="750" fill={`url(#${gid}-glow)`} />
+
+  {
+    motif === 'pos' && (
+      <g>
+        <g transform="rotate(-5 570 340)">
+          <rect
+            x="420"
+            y="112"
+            width="300"
+            height="440"
+            rx="12"
+            fill="rgba(255,255,255,0.05)"
+            stroke="rgba(255,255,255,0.16)"
+          />
+          <rect x="450" y="142" width="118" height="11" rx="5.5" fill={accent} opacity="0.9" />
+          <rect x="450" y="164" width="72" height="7" rx="3.5" fill="rgba(255,255,255,0.28)" />
+          <line
+            x1="450"
+            x2="690"
+            y1="196"
+            y2="196"
+            stroke="rgba(255,255,255,0.18)"
+            stroke-dasharray="4 7"
+          />
+          {[0, 1, 2, 3].map((i) => (
+            <g opacity={i === 1 ? 1 : 0.75}>
+              <rect
+                x="450"
+                y={218 + i * 40}
+                width="15"
+                height="15"
+                rx="4"
+                fill={i === 1 ? accent : 'rgba(255,255,255,0.22)'}
+              />
+              <rect
+                x="477"
+                y={222 + i * 40}
+                width={[118, 88, 136, 100][i]}
+                height="8"
+                rx="4"
+                fill="rgba(255,255,255,0.24)"
+              />
+              <rect
+                x="652"
+                y={222 + i * 40}
+                width="38"
+                height="8"
+                rx="4"
+                fill="rgba(255,255,255,0.18)"
+              />
+            </g>
+          ))}
+          <line
+            x1="450"
+            x2="690"
+            y1="392"
+            y2="392"
+            stroke="rgba(255,255,255,0.18)"
+            stroke-dasharray="4 7"
+          />
+          <text
+            class="art-mono"
+            x="450"
+            y="424"
+            fill="rgba(255,255,255,0.45)"
+            font-size="15"
+          >
+            TOTAL
+          </text>
+          <text
+            class="art-mono"
+            x="690"
+            y="426"
+            fill={accent}
+            font-size="24"
+            text-anchor="end"
+            font-weight="600"
+          >
+            Rp 1.250.000
+          </text>
+          {barcode.map((b) => (
+            <rect
+              x={b.x}
+              y="452"
+              width={b.w}
+              height={b.tall ? 62 : 46}
+              fill="rgba(255,255,255,0.42)"
+            />
+          ))}
+        </g>
+
+        <g transform="translate(772 392) rotate(7)">
+          <rect
+            x="0"
+            y="0"
+            width="236"
+            height="262"
+            rx="22"
+            fill="rgba(255,255,255,0.05)"
+            stroke="rgba(255,255,255,0.16)"
+          />
+          <rect
+            x="22"
+            y="24"
+            width="192"
+            height="78"
+            rx="10"
+            fill={accent}
+            opacity="0.13"
+            stroke={accent}
+            stroke-opacity="0.4"
+          />
+          <rect x="38" y="42" width="92" height="8" rx="4" fill={accent} opacity="0.8" />
+          <rect x="38" y="60" width="56" height="6" rx="3" fill="rgba(255,255,255,0.3)" />
+          {[0, 1, 2].map((row) =>
+            [0, 1, 2].map((col) => (
+              <circle
+                cx={56 + col * 62}
+                cy={142 + row * 42}
+                r="10"
+                fill={row === 2 && col === 2 ? accent : 'rgba(255,255,255,0.2)'}
+              />
+            )),
+          )}
+        </g>
+
+        <g class="art-mono" font-size="13" fill="rgba(255,255,255,0.5)">
+          <rect x="96" y="300" width="150" height="40" rx="20" fill={accent} opacity="0.12" />
+          <rect
+            x="96"
+            y="300"
+            width="150"
+            height="40"
+            rx="20"
+            fill="none"
+            stroke={accent}
+            stroke-opacity="0.4"
+          />
+          <circle cx="120" cy="320" r="5" fill={accent} />
+          <text x="136" y="325" fill={accent} letter-spacing="0.12em">LUNAS</text>
+        </g>
+      </g>
+    )
+  }
+
+  {
+    motif === 'ledger' && (
+      <g>
+        <g opacity="0.9">
+          {[0, 1, 2].map((i) => (
+            <g transform={`translate(${162 + i * 58} ${556 - i * 22})`}>
+              <rect x="-46" y="-34" width="92" height="56" rx="14" fill="rgba(255,255,255,0.08)" />
+              <ellipse cx="0" cy="-34" rx="46" ry="15" fill="rgba(255,255,255,0.14)" />
+              <ellipse
+                cx="0"
+                cy="-34"
+                rx="46"
+                ry="15"
+                fill="none"
+                stroke={accent}
+                stroke-opacity="0.35"
+              />
+              <ellipse cx="0" cy="22" rx="46" ry="15" fill="rgba(255,255,255,0.06)" />
+            </g>
+          ))}
+          <text
+            class="art-mono"
+            x="150"
+            y="470"
+            fill={accent}
+            font-size="56"
+            font-weight="600"
+            letter-spacing="0"
+          >
+            Rp
+          </text>
+        </g>
+
+        <rect
+          x="360"
+          y="128"
+          width="608"
+          height="444"
+          rx="20"
+          fill="rgba(255,255,255,0.04)"
+          stroke="rgba(255,255,255,0.14)"
+        />
+        <line x1="404" x2="924" y1="520" y2="520" stroke="rgba(255,255,255,0.16)" />
+        {ledgerBars.map((h, i) => (
+          <rect
+            x={410 + i * 88}
+            y={520 - h}
+            width="50"
+            height={h}
+            rx="10"
+            fill={i === ledgerBars.length - 1 ? accent : 'rgba(255,255,255,0.14)'}
+            opacity={i === ledgerBars.length - 1 ? 0.85 : 1}
+          />
+        ))}
+        <polyline
+          points={ledgerLine}
+          fill="none"
+          stroke={accent}
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        {ledgerLine.split(' ').map((pt) => {
+          const [cx, cy] = pt.split(',');
+          return <circle cx={cx} cy={cy} r="6.5" fill="#0a0c0f" stroke={accent} stroke-width="3" />;
+        })}
+
+        <g class="art-mono" font-size="13" letter-spacing="0.12em">
+          {['NERACA', 'ARUS KAS', 'SHU'].map((t, i) => (
+            <g transform={`translate(${668 + i * 0} ${168 + i * 46})`}>
+              <rect
+                x="0"
+                y="-22"
+                width="128"
+                height="34"
+                rx="17"
+                fill={i === 2 ? accent : 'rgba(255,255,255,0.06)'}
+                opacity={i === 2 ? 0.16 : 1}
+                stroke={i === 2 ? accent : 'rgba(255,255,255,0.14)'}
+                stroke-opacity={i === 2 ? 0.45 : 1}
+              />
+              <text x="64" y="0" text-anchor="middle" fill={i === 2 ? accent : 'rgba(255,255,255,0.55)'}>
+                {t}
+              </text>
+            </g>
+          ))}
+        </g>
+      </g>
+    )
+  }
+
+  {
+    motif === 'flow' && (
+      <g>
+        <path
+          d="M1010 290 C 1010 176, 190 176, 190 290"
+          fill="none"
+          stroke={accent}
+          stroke-width="2"
+          stroke-dasharray="7 9"
+          opacity="0.55"
+        />
+        <path d="M190 290 l-9 -13 M190 290 l11 -11" stroke={accent} stroke-width="2" stroke-linecap="round" opacity="0.7" />
+
+        <path
+          d="M330 378 H452"
+          stroke={accent}
+          stroke-width="2.5"
+          opacity="0.8"
+          stroke-linecap="round"
+        />
+        <path d="M444 368 l12 10 l-12 10" fill="none" stroke={accent} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+        <path
+          d="M730 378 H852"
+          stroke={accent}
+          stroke-width="2.5"
+          opacity="0.8"
+          stroke-linecap="round"
+        />
+        <path d="M844 368 l12 10 l-12 10" fill="none" stroke={accent} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+
+        {[
+          { x: 80, label: 'PENGAJUAN', state: 'baru' },
+          { x: 480, label: 'PERSETUJUAN', state: 'disetujui' },
+          { x: 880, label: 'PENGEMBALIAN', state: 'kembali' },
+        ].map((n, i) => (
+          <g>
+            <rect
+              x={n.x}
+              y="300"
+              width="250"
+              height="156"
+              rx="20"
+              fill="rgba(255,255,255,0.045)"
+              stroke={i === 1 ? accent : 'rgba(255,255,255,0.16)'}
+              stroke-opacity={i === 1 ? 0.6 : 1}
+            />
+            <g class="art-mono" font-size="13" letter-spacing="0.14em">
+              <rect
+                x={n.x + 20}
+                y="320"
+                width={i === 2 ? 92 : 70}
+                height="26"
+                rx="13"
+                fill={accent}
+                opacity="0.14"
+              />
+              <text x={n.x + 66} y="338" text-anchor="middle" fill={accent}>
+                {n.state}
+              </text>
+            </g>
+
+            {i === 0 && (
+              <g transform={`translate(${n.x + 34} 372)`} fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.2" stroke-linejoin="round">
+                <path d="M4 14 44 4 84 14v34L44 58 4 48V14Z" />
+                <path d="M4 14l40 10 40-10M44 24v34" />
+              </g>
+            )}
+            {i === 1 && (
+              <g transform={`translate(${n.x + 34} 372)`} fill="none" stroke={accent} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="44" cy="30" r="28" />
+                <path d="m31 30 9 9 17-18" />
+              </g>
+            )}
+            {i === 2 && (
+              <g transform={`translate(${n.x + 34} 372)`} fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M84 18H26a14 14 0 0 0 0 28h32" />
+                <path d="m64 34-12 12 12 12" />
+              </g>
+            )}
+
+            <text
+              class="art-mono"
+              x={n.x + 125}
+              y="492"
+              text-anchor="middle"
+              fill="rgba(255,255,255,0.5)"
+              font-size="13"
+              letter-spacing="0.14em"
+            >
+              {n.label}
+            </text>
+          </g>
+        ))}
+      </g>
+    )
+  }
+
+  {
+    motif === 'bbox' && (
+      <g>
+        <defs>
+          <linearGradient id={`${gid}-scene`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a2233" />
+            <stop offset="0.55" stop-color="#121826" />
+            <stop offset="1" stop-color="#0b0e14" />
+          </linearGradient>
+        </defs>
+        <rect
+          x="250"
+          y="118"
+          width="700"
+          height="508"
+          rx="18"
+          fill={`url(#${gid}-scene)`}
+          stroke="rgba(255,255,255,0.14)"
+        />
+        <circle cx="720" cy="250" r="120" fill={accent} opacity="0.06" />
+
+        <g opacity="0.9">
+          <circle cx="540" cy="258" r="44" fill="rgba(255,255,255,0.22)" />
+          <rect x="476" y="312" width="130" height="250" rx="46" fill="rgba(255,255,255,0.18)" />
+          <circle cx="792" cy="318" r="30" fill="rgba(255,255,255,0.12)" />
+          <rect x="744" y="356" width="96" height="206" rx="34" fill="rgba(255,255,255,0.1)" />
+        </g>
+
+        <rect
+          x="444"
+          y="190"
+          width="194"
+          height="368"
+          rx="6"
+          fill="none"
+          stroke={accent}
+          stroke-width="2.5"
+        />
+        <g class="art-mono" font-size="14">
+          <rect x="444" y="162" width="142" height="28" rx="5" fill={accent} />
+          <text x="455" y="181" fill="#08090b" font-weight="600" letter-spacing="0.04em">
+            person 0.94
+          </text>
+        </g>
+
+        <rect x="498" y="216" width="88" height="88" rx="4" fill="none" stroke="#8be9fd" stroke-width="1.8" stroke-dasharray="6 5" />
+        <g class="art-mono" font-size="13">
+          <rect x="498" y="194" width="64" height="22" rx="4" fill="#8be9fd" />
+          <text x="506" y="210" fill="#08090b" font-weight="600" letter-spacing="0.04em">
+            face
+          </text>
+        </g>
+
+        <rect
+          x="726"
+          y="282"
+          width="132"
+          height="280"
+          rx="6"
+          fill="none"
+          stroke="rgba(255,255,255,0.35)"
+          stroke-width="1.6"
+          stroke-dasharray="5 6"
+        />
+        <g class="art-mono" font-size="13" fill="rgba(255,255,255,0.55)">
+          <text x="736" y="270">person 0.61</text>
+        </g>
+
+        <g stroke={accent} stroke-width="2.5" opacity="0.7">
+          <path d="M262 150v-20h20M938 150v-20h-20M262 594v20h20M938 594v20h-20" fill="none" />
+        </g>
+
+        <polyline
+          points="276,596 300,580 320,586 344,560 368,566 392,540 416,548"
+          fill="none"
+          stroke={accent}
+          stroke-width="2"
+          opacity="0.8"
+        />
+        <text class="art-mono" x="276" y="628" fill="rgba(255,255,255,0.4)" font-size="12">ms / frame</text>
+        <text class="art-mono" x="926" y="146" text-anchor="end" fill="rgba(255,255,255,0.42)" font-size="12">
+          640×640 · NMS 0.45
+        </text>
+      </g>
+    )
+  }
+
+  {
+    motif === 'waves' && (
+      <g>
+        {[0, 1, 2, 3].map((i) => (
+          <g stroke="rgba(255,255,255,0.12)" stroke-width="1.5">
+            <path d={`M${250 + i * 0} 240v-22h22`} fill="none" />
+          </g>
+        ))}
+        <path d="M270 196v-24h24M930 196v-24h-24M270 624v24h24M930 624v24h-24" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
+
+        {waves.map((r, i) => (
+          <path
+            d={arc(r)}
+            fill="none"
+            stroke={accent}
+            stroke-width={i === 0 ? 3.2 : 2.4}
+            stroke-linecap="round"
+            opacity={[0.95, 0.6, 0.36, 0.2, 0.12][i]}
+            stroke-dasharray={i === 4 ? '5 9' : undefined}
+          />
+        ))}
+        <circle cx="600" cy="610" r="11" fill={accent} />
+        <circle cx="600" cy="610" r="24" fill="none" stroke={accent} stroke-opacity="0.35" stroke-width="1.5" />
+
+        {[
+          { x: 318, y: 330, label: 'AP-01 · -48 dBm' },
+          { x: 792, y: 300, label: 'AP-02 · -61 dBm' },
+          { x: 520, y: 176, label: 'STA · -55 dBm' },
+        ].map((p) => (
+          <g>
+            <circle cx={p.x} cy={p.y} r="6" fill="#0a0c0f" stroke={accent} stroke-width="2" />
+            <circle cx={p.x} cy={p.y} r="15" fill="none" stroke={accent} stroke-opacity="0.25" />
+            <text class="art-mono" x={p.x + 22} y={p.y + 4} fill="rgba(255,255,255,0.5)" font-size="12" letter-spacing="0.1em">
+              {p.label}
+            </text>
+          </g>
+        ))}
+
+        <g class="art-mono" font-size="12" fill="rgba(255,255,255,0.45)">
+          <text x="300" y="656">2.4 GHz · CH 1–13</text>
+          <text x="900" y="656" text-anchor="end">LAPARA · V 3.2.2</text>
+        </g>
+      </g>
+    )
+  }
+
+  {
+    motif === 'chart' && (
+      <g>
+        <rect
+          x="268"
+          y="118"
+          width="664"
+          height="512"
+          rx="18"
+          fill="rgba(255,255,255,0.04)"
+          stroke="rgba(255,255,255,0.14)"
+        />
+        <line x1="268" x2="932" y1="170" y2="170" stroke="rgba(255,255,255,0.1)" />
+        <circle cx="300" cy="145" r="6" fill="rgba(255,255,255,0.22)" />
+        <circle cx="322" cy="145" r="6" fill="rgba(255,255,255,0.22)" />
+        <circle cx="344" cy="145" r="6" fill={accent} opacity="0.8" />
+        <rect x="690" y="132" width="216" height="26" rx="13" fill="rgba(255,255,255,0.05)" />
+        <text class="art-mono" x="704" y="150" fill="rgba(255,255,255,0.4)" font-size="12">admin/toko/grafik.php</text>
+
+        <line x1="308" x2="700" y1="560" y2="560" stroke="rgba(255,255,255,0.14)" />
+        {chartBars.map((h, i) => (
+          <g>
+            <rect
+              x={312 + i * 76}
+              y={560 - h}
+              width="44"
+              height={h}
+              rx="8"
+              fill={i === chartBars.length - 1 ? accent : 'rgba(255,255,255,0.16)'}
+              opacity={i === chartBars.length - 1 ? 0.85 : 1}
+            />
+            <text
+              class="art-mono"
+              x={334 + i * 76}
+              y="588"
+              text-anchor="middle"
+              fill="rgba(255,255,255,0.38)"
+              font-size="12"
+            >
+              {months[i]}
+            </text>
+          </g>
+        ))}
+
+        <g transform="translate(812 392)">
+          <circle r="70" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="22" />
+          <circle
+            r="70"
+            fill="none"
+            stroke={accent}
+            stroke-width="22"
+            stroke-linecap="round"
+            stroke-dasharray={`${(donut * 0.66).toFixed(1)} ${donut.toFixed(1)}`}
+            transform="rotate(-90)"
+            opacity="0.9"
+          />
+          <text class="art-mono" text-anchor="middle" y="-2" fill="rgba(255,255,255,0.75)" font-size="24" font-weight="600">
+            66%
+          </text>
+          <text class="art-mono" text-anchor="middle" y="18" fill="rgba(255,255,255,0.38)" font-size="11" letter-spacing="0.14em">
+            TERJUAL
+          </text>
+        </g>
+
+        <g class="art-mono" font-size="12">
+          <rect x="790" y="530" width="166" height="34" rx="17" fill={accent} opacity="0.13" />
+          <text x="873" y="552" text-anchor="middle" fill={accent} letter-spacing="0.14em">
+            CANVAS 2D API
+          </text>
+        </g>
+      </g>
+    )
+  }
+
+  {
+    motif === 'shelf' && (
+      <g>
+        <rect x="252" y="220" width="700" height="380" rx="20" fill="rgba(255,255,255,0.025)" />
+        {spines.map((b) => (
+          <g>
+            <rect
+              x={b.x}
+              y={b.y}
+              width={b.w}
+              height={b.h}
+              rx="5"
+              fill={b.accent ? accent : 'rgba(255,255,255,0.13)'}
+              opacity={b.accent ? 0.72 : 1}
+            />
+            {b.mark && (
+              <g fill="rgba(255,255,255,0.3)">
+                <rect x={b.x + 7} y={b.y + 22} width={b.w - 14} height="4" rx="2" />
+                <rect x={b.x + 7} y={b.y + 34} width={b.w - 20} height="4" rx="2" />
+              </g>
+            )}
+          </g>
+        ))}
+        <g transform="rotate(13 906 520)">
+          <rect x="880" y="300" width="30" height="220" rx="5" fill="rgba(255,255,255,0.22)" />
+        </g>
+
+        <line x1="252" x2="952" y1="520" y2="520" stroke="rgba(255,255,255,0.28)" stroke-width="3" />
+        <line x1="252" x2="952" y1="534" y2="534" stroke="rgba(255,255,255,0.1)" stroke-width="2" />
+
+        <g class="art-mono" font-size="13" letter-spacing="0.14em">
+          {['ANGGOTA', 'BUKU', 'PEMINJAMAN'].map((t, i) => (
+            <g transform={`translate(${292 + i * 150} 156)`}>
+              <rect
+                x="0"
+                y="0"
+                width={t.length * 10 + 44}
+                height="36"
+                rx="18"
+                fill={i === 0 ? accent : 'rgba(255,255,255,0.06)'}
+                opacity={i === 0 ? 0.16 : 1}
+                stroke={i === 0 ? accent : 'rgba(255,255,255,0.14)'}
+                stroke-opacity={i === 0 ? 0.45 : 1}
+              />
+              <text x="22" y="24" fill={i === 0 ? accent : 'rgba(255,255,255,0.5)'}>
+                {t}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        <g class="art-mono" font-size="12" fill="rgba(255,255,255,0.38)">
+          <text x="300" y="640">database.sql · models/Anggota · Buku · Peminjaman</text>
+        </g>
+      </g>
+    )
+  }
+
+  <line x1="44" x2="1156" y1="682" y2="682" stroke="rgba(255,255,255,0.08)" />
+  <rect x="44" y="678" width="64" height="8" fill={accent} rx="4" />
+</svg>

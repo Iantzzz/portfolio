@@ -1,0 +1,280 @@
+---
+import { getCollection } from 'astro:content';
+import { projects } from '../data/projects';
+import { navItems, site } from '../data/site';
+import Icon from './Icon.astro';
+
+const notes = (await getCollection('catatan', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+type Item = {
+  group: string;
+  label: string;
+  hint?: string;
+  href?: string;
+  action?: 'theme' | 'copy-email' | 'top';
+  keywords?: string;
+  external?: boolean;
+};
+
+const items: Item[] = [
+  { group: 'Halaman', label: 'Beranda', hint: '/', href: '/', keywords: 'home utama awal' },
+  ...navItems.map((n) => ({
+    group: 'Halaman',
+    label: n.label,
+    hint: n.href,
+    href: n.href,
+    keywords: `navigasi ${n.label}`,
+  })),
+  { group: 'Halaman', label: 'CV', hint: '/cv/', href: '/cv/', keywords: 'resume curriculum vitae unduh cetak' },
+  { group: 'Halaman', label: 'Semua proyek', hint: '/proyek/', href: '/proyek/', keywords: 'daftar proyek portfolio' },
+  { group: 'Halaman', label: 'Semua catatan', hint: '/catatan/', href: '/catatan/', keywords: 'artikel tulisan' },
+  ...projects.map((p) => ({
+    group: 'Proyek',
+    label: p.title,
+    hint: p.kind,
+    href: `/proyek/${p.slug}/`,
+    keywords: `${p.kind} ${p.stack.join(' ')} ${p.tagline}`,
+  })),
+  ...notes.map((n) => ({
+    group: 'Catatan',
+    label: n.data.title,
+    hint: n.data.topic,
+    href: `/catatan/${n.id}/`,
+    keywords: `${n.data.topic} ${(n.data.tags ?? []).join(' ')} ${n.data.summary}`,
+  })),
+  { group: 'Aksi', label: 'Ganti tema terang / gelap', hint: 'T', action: 'theme', keywords: 'theme dark light mode gelap terang' },
+  { group: 'Aksi', label: `Salin email — ${site.email}`, hint: 'C', action: 'copy-email', keywords: 'contact kontak surel copy' },
+  { group: 'Aksi', label: 'Kembali ke atas', hint: '↑', action: 'top', keywords: 'top scroll atas' },
+  { group: 'Tautan', label: `GitHub — ${site.githubHandle}`, hint: 'github.com', href: site.github, external: true, keywords: 'repo kode sumber' },
+  { group: 'Tautan', label: "Roudlotul Qur'an — situs live", hint: 'roudlotul-quran.web.id', href: 'https://www.roudlotul-quran.web.id', external: true },
+];
+
+const payload = JSON.stringify(items).replace(/</g, '\\u003c');
+---
+
+<dialog class="cmdk" id="cmdk" aria-label="Pencarian dan navigasi cepat" data-email={site.email}>
+  <div class="cmdk__panel">
+    <div class="cmdk__search">
+      <Icon name="search" size={18} />
+      <input
+        id="cmdk-input"
+        class="cmdk__input"
+        type="text"
+        placeholder="Cari proyek, halaman, catatan…"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="Kata kunci pencarian"
+        aria-controls="cmdk-list"
+      />
+      <kbd class="cmdk__esc">Esc</kbd>
+    </div>
+    <div class="cmdk__body">
+      <ul class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Hasil"></ul>
+      <p class="cmdk__empty" id="cmdk-empty" hidden>Tidak ada yang cocok. Coba kata lain.</p>
+    </div>
+    <div class="cmdk__foot" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> pilih</span>
+      <span><kbd>Enter</kbd> buka</span>
+      <span><kbd>Esc</kbd> tutup</span>
+      <span class="cmdk__brand">MF · 2027</span>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="cmdk-data" is:inline set:html={payload}></script>
+
+<script>
+  type Item = {
+    group: string;
+    label: string;
+    hint?: string;
+    href?: string;
+    action?: string;
+    keywords?: string;
+    external?: boolean;
+  };
+
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  const dataEl = document.getElementById('cmdk-data');
+  const dialog = document.getElementById('cmdk') as HTMLDialogElement | null;
+  const input = document.getElementById('cmdk-input') as HTMLInputElement | null;
+  const list = document.getElementById('cmdk-list');
+  const empty = document.getElementById('cmdk-empty');
+
+  if (dataEl && dialog && input && list && empty) {
+    const items: Item[] = JSON.parse(dataEl.textContent || '[]');
+    let results: Item[] = [];
+    let activeIndex = 0;
+
+    const score = (item: Item, q: string) => {
+      if (!q) return 1;
+      const label = normalize(item.label);
+      const kw = normalize(item.keywords || '');
+      const hint = normalize(item.hint || '');
+      if (label === q) return 100;
+      if (label.startsWith(q)) return 80;
+      if (label.includes(q)) return 60;
+      if (hint.includes(q)) return 40;
+      if (kw.includes(q)) return 25;
+      // loose subsequence match: "ksr" -> "kasir saas"
+      let i = 0;
+      for (const ch of label) {
+        if (ch === q[i]) i++;
+        if (i === q.length) return 15;
+      }
+      return 0;
+    };
+
+    const render = () => {
+      list.innerHTML = '';
+      empty.hidden = results.length > 0;
+      let group = '';
+      results.forEach((item, i) => {
+        if (item.group !== group) {
+          group = item.group;
+          const li = document.createElement('li');
+          li.className = 'cmdk__group';
+          li.setAttribute('role', 'presentation');
+          li.textContent = group;
+          list.appendChild(li);
+        }
+        const li = document.createElement('li');
+        li.className = 'cmdk__item' + (i === activeIndex ? ' is-active' : '');
+        li.id = `cmdk-opt-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(i === activeIndex));
+        li.dataset.index = String(i);
+        li.innerHTML = `<span class="cmdk__label"></span><span class="cmdk__hint"></span>`;
+        (li.querySelector('.cmdk__label') as HTMLElement).textContent = item.label;
+        (li.querySelector('.cmdk__hint') as HTMLElement).textContent = item.external
+          ? '↗ ' + (item.hint || '')
+          : item.hint || '';
+        list.appendChild(li);
+      });
+      input.setAttribute('aria-activedescendant', results.length ? `cmdk-opt-${activeIndex}` : '');
+      const active = list.querySelector('.cmdk__item.is-active');
+      active?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const search = (query: string) => {
+      const q = normalize(query.trim());
+      results = items
+        .map((item) => ({ item, s: score(item, q) }))
+        .filter((r) => r.s > 0)
+        .sort((a, b) => (q ? b.s - a.s : 0))
+        .slice(0, 24)
+        .map((r) => r.item);
+      activeIndex = 0;
+      render();
+    };
+
+    const close = () => {
+      if (dialog.open) dialog.close();
+    };
+
+    const run = (item: Item) => {
+      close();
+      if (item.href) {
+        if (item.external) window.open(item.href, '_blank', 'noopener,noreferrer');
+        else window.location.href = item.href;
+        return;
+      }
+      if (item.action === 'theme') {
+        (document.querySelector('[data-theme-toggle]') as HTMLButtonElement | null)?.click();
+      } else if (item.action === 'copy-email') {
+        const btn = document.querySelector('[data-copy-email]') as HTMLButtonElement | null;
+        if (btn) btn.click();
+        else {
+          const email = dialog.dataset.email || '';
+          navigator.clipboard?.writeText(email).then(
+            () => (window as unknown as { __toast?: (m: string) => void }).__toast?.('Email disalin ke papan klip'),
+            () => (window as unknown as { __toast?: (m: string) => void }).__toast?.('Tidak bisa menyalin — salin manual'),
+          );
+        }
+      } else if (item.action === 'top') {
+        window.scrollTo({ top: 0 });
+      }
+    };
+
+    const open = () => {
+      input.value = '';
+      search('');
+      if (!dialog.open) dialog.showModal();
+      requestAnimationFrame(() => input.focus());
+    };
+
+    document.querySelectorAll('[data-cmdk-open], [data-palette-open]').forEach((btn) =>
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        open();
+      }),
+    );
+
+    document.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      const typing = !!target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) || !!target?.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        dialog.open ? close() : open();
+        return;
+      }
+      if (e.key === '/' && !typing && !dialog.open) {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    input.addEventListener('input', () => search(input.value));
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (!results.length) return;
+        activeIndex = (activeIndex + 1) % results.length;
+        render();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!results.length) return;
+        activeIndex = (activeIndex - 1 + results.length) % results.length;
+        render();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (results[activeIndex]) run(results[activeIndex]);
+      }
+    });
+
+    list.addEventListener('click', (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('.cmdk__item');
+      if (!li) return;
+      const idx = Number(li.dataset.index);
+      if (results[idx]) run(results[idx]);
+    });
+
+    list.addEventListener('pointermove', (e) => {
+      const li = (e.target as HTMLElement).closest<HTMLElement>('.cmdk__item');
+      if (!li) return;
+      const idx = Number(li.dataset.index);
+      if (idx !== activeIndex) {
+        activeIndex = idx;
+        list.querySelectorAll('.cmdk__item').forEach((el, i) => {
+          el.classList.toggle('is-active', i === activeIndex);
+          el.setAttribute('aria-selected', String(i === activeIndex));
+        });
+        input.setAttribute('aria-activedescendant', `cmdk-opt-${activeIndex}`);
+      }
+    });
+
+    // click on the backdrop closes
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+  }
+</script>

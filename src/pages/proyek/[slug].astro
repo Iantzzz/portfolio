@@ -1,0 +1,225 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import { publishedReferences } from '../../data/related';
+import { projects } from '../../data/projects';
+import { projectImage } from '../../lib/images';
+
+export async function getStaticPaths() {
+  const links = await publishedReferences();
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      related: links.filter((item) => item.project.slug === project.slug),
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
+  }));
+}
+
+const { project, prev, next, related } = Astro.props;
+const cover = projectImage(project.cover);
+const shots = (project.shots ?? [])
+  .map((shot) => ({ ...shot, img: projectImage(shot.src) }))
+  .filter((shot) => shot.img);
+
+const title = `${project.title} — ${project.kind}`;
+const description = project.tagline;
+const ogImage = `/og/${project.slug}.png`;
+---
+
+<Base
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  ogAlt={title}
+  type="article"
+>
+  <article>
+    <header class="case-hero">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Jejak navigasi">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href="/proyek/">Proyek</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{project.title}</span>
+        </nav>
+
+        <p class="eyebrow" style="margin-top: 1.5rem">{project.kind} · {project.year}</p>
+        <h1 class="case-hero__title">{project.title}</h1>
+        <dl class="case-meta">
+          <div><dt>Masalah pengguna</dt><dd>{project.problem}</dd></div>
+          <div><dt>Kontribusi saya</dt><dd>{project.contribution}</dd></div>
+          <div><dt>Keputusan</dt><dd>{project.decision}</dd></div>
+          <div><dt>Hasil</dt><dd>{project.outcome}</dd></div>
+        </dl>
+        <div class="case-links">
+          {shots.length > 0 && <a class="btn" href="#galeri">Lihat tangkapan layar <Icon name="arrow-down" size={16} /></a>}
+          {project.liveUrl && (
+            <a class="btn btn--primary" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+              Buka situs <Icon name="external-link" size={15} />
+            </a>
+          )}
+          {project.newsUrl && (
+            <a class="btn" href={project.newsUrl} target="_blank" rel="noopener noreferrer">
+              Lihat berita <Icon name="external-link" size={15} />
+            </a>
+          )}
+          {project.repoUrl && (
+            <a class="btn" href={project.repoUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="github" size={15} /> Repositori
+            </a>
+          )}
+          {related.map(({ note, href, anchor }) => (
+            <a class="related-link" href={href}>
+              {anchor ? 'Lihat pengukuran CPU' : note.data.title} <Icon name="arrow-right" size={15} />
+            </a>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <figure class="case-cover">
+        {
+          cover ? (
+            <Image
+              src={cover}
+              alt={project.coverAlt ?? `${project.title} — tangkapan layar`}
+              widths={[720, 1080, 1440, 1920]}
+              sizes="(max-width: 900px) 100vw, 1200px"
+              loading="eager"
+              decoding="async"
+              format="webp"
+            />
+          ) : (
+            <ProjectArt motif={project.motif ?? 'flow'} accent={project.accent} slug={project.slug} />
+          )
+        }
+        <figcaption class="case-cover__caption">{project.coverAlt ?? `Ilustrasi: ${project.title} — ${project.kind}`}</figcaption>
+      </figure>
+    </div>
+
+    <div class="section">
+      <div class="wrap">
+        <div class="case-grid">
+          <aside class="case-aside">
+            <div class="case-aside__block">
+              <p class="eyebrow eyebrow--plain">Teknologi</p>
+              <ul class="work-card__stack" style="margin-top: 0.9rem">
+                {project.stack.map((s) => <li class="chip">{s}</li>)}
+              </ul>
+            </div>
+
+            <div class="case-aside__block">
+              <p class="eyebrow eyebrow--plain">Detail proyek</p>
+              <ul class="fact-list" style="margin-top: 0.9rem">
+                <li><span class="k">Peran</span><span class="v">{project.role}</span></li>
+                {project.facts.map((f) => (
+                  <li>
+                    <span class="k">{f.k}</span>
+                    <span class="v">{f.v}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="case-aside__block">
+              <p class="eyebrow eyebrow--plain">Lanjut</p>
+              <ul class="side-list" style="margin-top: 0.9rem">
+                <li><a href="/proyek/">Semua proyek</a></li>
+                <li><a href="/#kontak">Diskusikan proyek serupa</a></li>
+              </ul>
+            </div>
+          </aside>
+
+          <div class="case-body">
+            <h2>Kendala teknis</h2>
+            <ul class="challenge-list">
+              {project.challenge.map((c) => <li>{c}</li>)}
+            </ul>
+
+            <h2>Yang saya bangun</h2>
+            {project.summary.map((p) => <p>{p}</p>)}
+
+            <h2>Keputusan teknis</h2>
+            <div class="highlight-grid">
+              {project.highlights.map((h, i) => (
+                <section class="highlight">
+                  <span class="highlight__num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{h.title}</h3>
+                  <p>{h.body}</p>
+                </section>
+              ))}
+            </div>
+
+            <h2>Angka proyek</h2>
+            {project.facts.some((fact) => fact.v.includes('berkas tes')) && (
+              <p>Angka berkas tes menghitung file di proyek, bukan jumlah tes yang lulus.</p>
+            )}
+            <div class="metric-row">
+              {project.metrics.map((m) => (
+                <div class="metric">
+                  <p class="metric__value">{m.value}</p>
+                  <p class="metric__label">{m.label}</p>
+                </div>
+              ))}
+            </div>
+
+            {
+              shots.length > 0 && (
+                <>
+                  <h2 id="galeri">Tangkapan layar</h2>
+                  <p>Pilih gambar untuk memperbesar.</p>
+                  <div class="gallery">
+                    {shots.map((shot, i) => (
+                      <a
+                        class:list={['shot', { 'shot--tall': shot.ratio === 'tall', 'shot--portrait': shot.ratio === 'portrait' }]}
+                        href={shot.img!.src}
+                        data-lightbox
+                        data-lightbox-group={project.slug}
+                        data-lightbox-src={shot.img!.src}
+                        data-lightbox-alt={shot.alt}
+                        data-lightbox-caption={shot.caption}
+                        aria-label={`Perbesar: ${shot.caption}`}
+                      >
+                        <Image
+                          src={shot.img!}
+                          alt={shot.alt}
+                          widths={[480, 720, 1080]}
+                          sizes="(max-width: 680px) 100vw, 560px"
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          format="webp"
+                        />
+                        <span class="shot__caption">{shot.caption}</span>
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )
+            }
+          </div>
+        </div>
+
+        <a class="next-project" href={`/proyek/${next.slug}/`}>
+          <span>
+            <span class="next-project__label">Proyek berikutnya · {next.kind}</span>
+            <span class="next-project__title">{next.title}</span>
+          </span>
+          <Icon name="arrow-right" size={22} />
+        </a>
+
+        <p style="margin-top: 1.5rem">
+          <a class="link-quiet" href={`/proyek/${prev.slug}/`}>
+            ← Sebelumnya: {prev.title}
+          </a>
+        </p>
+      </div>
+    </div>
+  </article>
+</Base>
