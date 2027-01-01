@@ -1,6 +1,7 @@
 ---
 import { homeProjects } from '../data/projects';
 import { navItems, site } from '../data/site';
+import EmailLink from './EmailLink.astro';
 import Icon from './Icon.astro';
 
 const year = new Date().getFullYear();
@@ -64,7 +65,7 @@ const built = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' 
             </a>
           </li>
           <li>
-            <a href={`mailto:${site.email}`}>Email <span class="footer__handle">{site.email}</span></a>
+            <EmailLink>Email <span class="footer__handle">{site.email}</span></EmailLink>
           </li>
           <li><a href="/rss.xml">RSS — catatan</a></li>
         </ul>

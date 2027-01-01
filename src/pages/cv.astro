@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import EmailLink from '../components/EmailLink.astro';
 import Icon from '../components/Icon.astro';
 import { featuredProjects } from '../data/projects';
 import { site } from '../data/site';
@@ -32,7 +33,7 @@ const skillGroups = [
           <Icon name="file" size={15} /> Cetak / simpan PDF
         </button>
         <a class="btn" href="/#proyek">Lihat studi kasus</a>
-        <a class="btn" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Email</a>
+        <EmailLink class="btn"><Icon name="mail" size={15} /> Email</EmailLink>
         <a class="btn" href={site.whatsapp} target="_blank" rel="noopener noreferrer">
           <Icon name="whatsapp" size={15} /> WhatsApp
         </a>
@@ -45,7 +46,7 @@ const skillGroups = [
             <p class="cv__role">Full-stack developer & UI designer · Sidoarjo, Jawa Timur</p>
           </div>
           <div class="cv__contact">
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <EmailLink />
             <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">{site.phone} (WhatsApp)</a>
             <a href={site.github} target="_blank" rel="noopener noreferrer">github.com/Iantzzz</a>
             <a href={site.instagram} target="_blank" rel="noopener noreferrer">instagram.com/fiantz_</a>
@@ -110,7 +111,7 @@ const skillGroups = [
           <h2>Ketersediaan</h2>
           <p style="color: var(--muted); line-height: 1.65">
             {site.availability}. Saya bekerja dari Sidoarjo, Jawa Timur (WIB). Hubungi saya melalui
-            WhatsApp <a href={site.whatsapp}>{site.phone}</a> atau email <a href={`mailto:${site.email}`}>{site.email}</a>.
+            WhatsApp <a href={site.whatsapp}>{site.phone}</a> atau email <EmailLink />.
           </p>
         </section>
       </article>

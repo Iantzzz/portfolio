@@ -71,7 +71,7 @@ Semua nilai ini tersimpan di satu tempat, `src/data/site.ts`, dan dipakai bersam
 
 ```
 src/
-  components/    Header, Footer, CommandPalette, Lightbox, Icon, ProjectArt, ProjectCard
+  components/    Header, Footer, EmailLink, CommandPalette, Lightbox, Icon, ProjectArt, ProjectCard
   content/
     catatan/     5 catatan Markdown
   content.config.ts
@@ -143,7 +143,11 @@ node scripts/og.mjs               # → public/og/*.png (ulangi setelah judul be
 
 ## Deploy
 
-Situs produksi: [portfolio.indo.dev](https://portfolio.indo.dev/). Setiap push ke `main` menjalankan [workflow GitHub Pages](.github/workflows/pages.yml) untuk memeriksa proyek, membangun Astro, dan menerbitkan isi `dist/`. Di GitHub **Settings → Pages**, pilih sumber **GitHub Actions** dan isi **Custom domain** dengan `portfolio.indo.dev`. Di OpenIndo, gunakan preset DNS **GitHub Pages**.
+Situs produksi: [portfolio.indo.dev](https://portfolio.indo.dev/). Setiap push ke `main` menjalankan [workflow GitHub Pages](.github/workflows/pages.yml) untuk memeriksa proyek, membangun Astro, dan menerbitkan isi `dist/`.
+
+- **GitHub → Settings → Pages:** pilih sumber **GitHub Actions** dan isi **Custom domain** dengan `portfolio.indo.dev`.
+- **OpenIndo:** gunakan preset DNS **GitHub Pages**. Proksi Cloudflare milik OpenIndo melayani HTTPS publik dan mengalihkan HTTP ke HTTPS. Kelola record DNS di OpenIndo.
+- **Kontak:** gunakan `EmailLink` untuk tautan email agar `mailto:` berfungsi tanpa JavaScript saat halaman melewati Cloudflare.
 
 Alamat cadangan: [muhammadfianto.vercel.app](https://muhammadfianto.vercel.app/). Proyek Vercel `web-asrama/portfolio` juga mengikuti `main`. Untuk deploy manual ke Vercel:
 

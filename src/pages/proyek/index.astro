@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import EmailLink from '../../components/EmailLink.astro';
 import Icon from '../../components/Icon.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { categories, countByCategory, projects } from '../../data/projects';
@@ -70,9 +71,9 @@ const groups = categories
         <p class="eyebrow">Lanjut</p>
         <h2 class="contact__title">Ada proyek yang <span class="serif">mirip</span>?</h2>
         <p class="contact__lead">{site.contactPrompt}</p>
-        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <EmailLink class="contact__mail" />
         <div class="contact__actions">
-          <a class="btn btn--primary" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Kirim email</a>
+          <EmailLink class="btn btn--primary"><Icon name="mail" size={15} /> Kirim email</EmailLink>
           <a class="btn" href={site.whatsapp} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={15} /> WhatsApp</a>
           <a class="btn" href="/cv/"><Icon name="file" size={15} /> Lihat CV</a>
         </div>

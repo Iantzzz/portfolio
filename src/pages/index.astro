@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import avatar from '../assets/avatar.webp';
 import Base from '../layouts/Base.astro';
+import EmailLink from '../components/EmailLink.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { homeProjects, projects } from '../data/projects';
@@ -240,7 +241,7 @@ const stack = [
         <p class="eyebrow">05 — Kontak</p>
         <h2 class="contact__title">Mari <span class="serif">bicara.</span></h2>
         <p class="contact__lead">{site.contactPrompt}</p>
-        <a class="contact__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <EmailLink class="contact__mail" />
         <div class="contact__actions">
           <a class="btn btn--primary btn--sm" href={site.whatsapp} target="_blank" rel="noopener noreferrer">
             <Icon name="whatsapp" size={15} /> Hubungi via WhatsApp
