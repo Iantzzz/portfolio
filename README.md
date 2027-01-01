@@ -143,7 +143,9 @@ node scripts/og.mjs               # → public/og/*.png (ulangi setelah judul be
 
 ## Deploy
 
-Situs ini murni statis. Untuk Vercel:
+Situs produksi: [portfolio.indo.dev](https://portfolio.indo.dev/). Setiap push ke `main` menjalankan [workflow GitHub Pages](.github/workflows/pages.yml) untuk memeriksa proyek, membangun Astro, dan menerbitkan isi `dist/`. Di GitHub **Settings → Pages**, pilih sumber **GitHub Actions** dan isi **Custom domain** dengan `portfolio.indo.dev`. Di OpenIndo, gunakan preset DNS **GitHub Pages**.
+
+Alamat cadangan: [muhammadfianto.vercel.app](https://muhammadfianto.vercel.app/). Proyek Vercel `web-asrama/portfolio` juga mengikuti `main`. Untuk deploy manual ke Vercel:
 
 ```bash
 npm i -g vercel   # bila CLI belum ada
@@ -151,9 +153,7 @@ vercel            # pratinjau
 vercel --prod     # produksi
 ```
 
-Situs produksi: [muhammadfianto.vercel.app](https://muhammadfianto.vercel.app/). Vercel membangun proyek `web-asrama/portfolio` dari branch `main`.
-
-Sebelum beralih ke `portfolio.indo.dev`, pastikan DNS dan kepemilikan domain terverifikasi di Vercel serta situs sudah bisa dibuka lewat HTTPS. Lalu ubah `site.url` di `src/data/site.ts` dan jalankan `npm run og` untuk memperbarui gambar pratinjau. URL kanonis, sitemap, `robots.txt`, RSS, dan metadata memakai nilai yang sama saat build.
+Saat berganti domain, ubah `site.url` di `src/data/site.ts` dan jalankan `npm run og` untuk memperbarui gambar pratinjau. URL kanonis, sitemap, `robots.txt`, RSS, dan metadata memakai nilai yang sama saat build.
 
 ## Catatan
 
