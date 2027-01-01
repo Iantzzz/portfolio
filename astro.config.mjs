@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// Ganti dengan domain final setelah deploy (juga dipakai untuk canonical, OG, sitemap, RSS).
+// Domain final (dipakai untuk canonical, OG, sitemap, RSS).
 export default defineConfig({
-  site: 'https://muhammadfianto.vercel.app',
+  site: 'https://portfolio.indo.dev',
   output: 'static',
   // Output is directory-style (/proyek/slug/index.html); keep canonical, sitemap,
   // RSS and internal links on the same trailing-slash URL so nothing is duplicated.

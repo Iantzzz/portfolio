@@ -151,7 +151,7 @@ vercel            # pratinjau
 vercel --prod     # produksi
 ```
 
-Samakan domain final di `astro.config.mjs`, `src/data/site.ts`, dan `public/robots.txt` sebelum rilis (saat ini `https://muhammadfianto.vercel.app`) agar kanonis, sitemap, RSS, dan OG memakai URL yang benar. Alternatif tanpa konfigurasi: Netlify (`npm run build`, publish `dist`) atau GitHub Pages.
+Domain final proyek ini adalah `https://portfolio.indo.dev`, sudah disamakan di `astro.config.mjs`, `src/data/site.ts`, dan `public/robots.txt` agar kanonis, sitemap, RSS, dan OG memakai URL yang benar. Domain terdaftar di proyek Vercel `web-asrama/portfolio`; record DNS (CNAME/A dan TXT verifikasi) diatur di panel registrar/penyedia DNS. Alternatif tanpa konfigurasi: Netlify (`npm run build`, publish `dist`) atau GitHub Pages.
 
 ## Catatan
 
