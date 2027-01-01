@@ -16,7 +16,7 @@ export const site = {
   githubHandle: '@Iantzzz',
   instagram: 'https://www.instagram.com/fiantz_/',
   instagramHandle: '@fiantz_',
-  url: 'https://portfolio.indo.dev',
+  url: 'https://muhammadfianto.vercel.app',
   // Sumber latar belakang: situs lama milik sendiri.
   oldSite: 'https://iantzzz.github.io',
   timezone: 'Asia/Jakarta',

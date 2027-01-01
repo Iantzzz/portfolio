@@ -88,9 +88,9 @@ src/
     proyek/[slug].astro    studi kasus
     catatan/index.astro
     catatan/[slug].astro   artikel + TOC
-    cv.astro, 404.astro, rss.xml.ts
+    cv.astro, 404.astro, rss.xml.ts, robots.txt.ts
   styles/global.css        token tema, komponen, print, reduced-motion
-public/          favicon, OG images (/og), robots.txt, manifest
+public/          favicon, OG images (/og), manifest
 scripts/
   prepare-images.mjs   screenshot mentah → WebP di src/assets/
   og.mjs               generator kartu OG (sharp + SVG)
@@ -151,7 +151,9 @@ vercel            # pratinjau
 vercel --prod     # produksi
 ```
 
-Domain final proyek ini adalah `https://portfolio.indo.dev`, sudah disamakan di `astro.config.mjs`, `src/data/site.ts`, dan `public/robots.txt` agar kanonis, sitemap, RSS, dan OG memakai URL yang benar. Domain terdaftar di proyek Vercel `web-asrama/portfolio`; record DNS (CNAME/A dan TXT verifikasi) diatur di panel registrar/penyedia DNS. Alternatif tanpa konfigurasi: Netlify (`npm run build`, publish `dist`) atau GitHub Pages.
+Situs produksi: [muhammadfianto.vercel.app](https://muhammadfianto.vercel.app/). Vercel membangun proyek `web-asrama/portfolio` dari branch `main`.
+
+Sebelum beralih ke `portfolio.indo.dev`, pastikan DNS dan kepemilikan domain terverifikasi di Vercel serta situs sudah bisa dibuka lewat HTTPS. Lalu ubah `site.url` di `src/data/site.ts` dan jalankan `npm run og` untuk memperbarui gambar pratinjau. URL kanonis, sitemap, `robots.txt`, RSS, dan metadata memakai nilai yang sama saat build.
 
 ## Catatan
 

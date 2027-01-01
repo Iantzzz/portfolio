@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /cv/
-
-Sitemap: https://portfolio.indo.dev/sitemap-index.xml

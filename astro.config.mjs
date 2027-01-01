@@ -2,10 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { site } from './src/data/site.ts';
 
-// Domain final (dipakai untuk canonical, OG, sitemap, RSS).
 export default defineConfig({
-  site: 'https://portfolio.indo.dev',
+  site: site.url,
   output: 'static',
   // Output is directory-style (/proyek/slug/index.html); keep canonical, sitemap,
   // RSS and internal links on the same trailing-slash URL so nothing is duplicated.
